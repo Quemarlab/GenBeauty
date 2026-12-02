@@ -29,6 +29,18 @@ class BookingResource extends Resource
 
     protected static ?string $model = Booking::class;
 
+    protected static ?string $recordTitleAttribute = 'reference';
+
+    public static function getGloballySearchableAttributes(): array
+    {
+        return ['reference', 'customer_name', 'customer_email', 'customer_phone'];
+    }
+
+    public static function getGlobalSearchResultDetails(\Illuminate\Database\Eloquent\Model $record): array
+    {
+        return ['Client' => $record->customer_name, 'Date' => $record->event_date->format('M j, Y'), 'Total' => rwf($record->total), 'Status' => ucfirst($record->status)];
+    }
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCalendarDays;
 
     protected static string|UnitEnum|null $navigationGroup = 'Bookings';

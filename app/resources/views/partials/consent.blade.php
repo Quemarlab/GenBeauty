@@ -2,7 +2,7 @@
 <div x-data="consent(@js(setting('analytics.ga_id') ?: null))" x-cloak>
     <div x-show="open" x-transition:enter="transition duration-700 ease-out" x-transition:enter-start="translate-y-8 opacity-0" x-transition:enter-end="translate-y-0 opacity-100"
          x-transition:leave="transition duration-300" x-transition:leave-end="translate-y-8 opacity-0"
-         class="fixed inset-x-3 bottom-3 z-[120] mx-auto max-w-3xl rounded-3xl border border-accent/40 bg-white p-6 shadow-2xl sm:bottom-6 lg:bottom-6" role="dialog" aria-label="Cookie preferences">
+         class="fixed inset-x-3 bottom-[calc(6.4rem+env(safe-area-inset-bottom))] z-[120] mx-auto max-w-3xl rounded-3xl border border-accent/40 bg-white p-5 shadow-2xl sm:p-6 lg:bottom-6" role="dialog" aria-label="Cookie preferences">
         <div class="flex flex-wrap items-center gap-5">
             <span class="hidden text-3xl sm:block" aria-hidden="true">🍪</span>
             <div class="min-w-0 flex-1 basis-72">

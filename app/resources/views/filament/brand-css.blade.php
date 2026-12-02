@@ -48,3 +48,59 @@
     .gb-credit a:hover { text-decoration: underline; }
     .fi-simple-layout .gb-credit { position: absolute; bottom: 0; inset-inline: 0; color: #fff; }
 </style>
+<style>
+    /* ===== Admin: phone bottom bar (hidden on desktop) ===== */
+    .gbm { display: none; }
+    @media (max-width: 1023px) {
+        .gbm { display: block; }
+        .fi-topbar-open-sidebar-btn { display: none !important; }              /* the ⋯ More sheet replaces the hamburger */
+        .fi-main { padding-bottom: 7.5rem !important; }
+        .fi-body { overflow-x: hidden; }
+    }
+    html.gbm-lock { overflow: hidden; }
+    .gbm-bar { position: fixed; left: .75rem; right: .75rem; bottom: calc(.75rem + env(safe-area-inset-bottom)); z-index: 60; display: flex; align-items: flex-end; justify-content: space-between; max-width: 28rem; margin: 0 auto; padding: .45rem .4rem .5rem; border-radius: 2rem; background: color-mix(in srgb, #fff 90%, transparent); -webkit-backdrop-filter: blur(22px) saturate(1.4); backdrop-filter: blur(22px) saturate(1.4); border: 1px solid color-mix(in srgb, var(--gb-gold) 35%, transparent); box-shadow: 0 22px 50px -14px rgba(61, 36, 51, .5); }
+    .dark .gbm-bar { background: color-mix(in srgb, #1c1218 90%, transparent); box-shadow: 0 22px 50px -14px rgba(0, 0, 0, .85); }
+    .gbm-item { flex: 1; display: flex; flex-direction: column; align-items: center; gap: .2rem; padding: .35rem 0; border: 0; background: none; color: rgb(107 114 128); border-radius: 1.2rem; font: inherit; text-decoration: none; cursor: pointer; position: relative; transition: transform .2s, color .2s; -webkit-tap-highlight-color: transparent; }
+    .dark .gbm-item { color: rgb(156 163 175); }
+    .gbm-item:active { transform: scale(.9); }
+    .gbm-item.is-active { color: var(--gb-brand); }
+    .dark .gbm-item.is-active { color: color-mix(in srgb, var(--gb-brand) 60%, #fff); }
+    .gbm-item.is-active::before { content: ''; position: absolute; top: -.25rem; width: 1.5rem; height: .25rem; border-radius: 99px; background: var(--gb-brand); }
+    .gbm-ico { position: relative; width: 1.6rem; height: 1.6rem; display: grid; place-items: center; }
+    .gbm-svg { width: 1.5rem; height: 1.5rem; }
+    .gbm-lbl { font-size: .7rem; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; }
+    .gbm-dot { position: absolute; top: -.35rem; right: -.65rem; min-width: 1.1rem; height: 1.1rem; padding: 0 .25rem; border-radius: 99px; background: #dc2626; color: #fff; font: 600 .62rem/1.1rem inherit; font-style: normal; text-align: center; }
+    .gbm-center { margin-top: -1.9rem; }
+    .gbm-fab { display: grid; place-items: center; width: 3.7rem; height: 3.7rem; border-radius: 50%; background: var(--gb-brand); color: #fff; box-shadow: 0 14px 28px -8px color-mix(in srgb, var(--gb-brand) 70%, transparent); border: 4px solid #faf6f2; }
+    .dark .gbm-fab { border-color: #120c10; }
+    .gbm-more .gbm-dots { position: absolute; display: flex; gap: 3px; transition: all .3s; }
+    .gbm-more .gbm-dots.is-hidden { transform: scale(0) rotate(90deg); opacity: 0; }
+    .gbm-more .gbm-dots i { width: 5px; height: 5px; border-radius: 50%; background: currentColor; display: block; }
+    .gbm-more .gbm-x { position: absolute; transform: scale(0) rotate(-90deg); opacity: 0; transition: all .3s; }
+    .gbm-more .gbm-x.is-shown { transform: none; opacity: 1; }
+
+    .gbm-backdrop { position: fixed; inset: 0; z-index: 58; background: rgba(42, 22, 32, .55); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); opacity: 0; visibility: hidden; transition: opacity .3s, visibility .3s; }
+    .gbm-backdrop.is-open { opacity: 1; visibility: visible; }
+    .gbm-sheet { position: fixed; left: .75rem; right: .75rem; z-index: 59; max-width: 28rem; margin: 0 auto; bottom: calc(6.2rem + env(safe-area-inset-bottom)); max-height: calc(100dvh - 8rem); display: flex; flex-direction: column; border-radius: 2rem; background: #fff; border: 1px solid color-mix(in srgb, var(--gb-gold) 40%, transparent); box-shadow: 0 30px 60px -20px rgba(0, 0, 0, .5); transform-origin: bottom right; opacity: 0; visibility: hidden; transform: translateY(2.5rem) scale(.75); transition: transform .42s cubic-bezier(.2, .9, .25, 1), opacity .3s, visibility .42s; }
+    .dark .gbm-sheet { background: #1c1218; }
+    .gbm-sheet.is-open { opacity: 1; visibility: visible; transform: none; }
+    .gbm-handle { padding: .75rem 0 .5rem; touch-action: none; }
+    .gbm-handle span { display: block; width: 3rem; height: .35rem; margin: 0 auto; border-radius: 99px; background: rgba(120, 120, 120, .35); }
+    .gbm-scroll { overflow-y: auto; overscroll-behavior: contain; padding: 0 1rem 1.1rem; }
+    .gbm-filter { display: flex; align-items: center; gap: .6rem; padding: .7rem 1rem; border: 1px solid rgba(120, 120, 120, .3); border-radius: 99px; color: rgb(107 114 128); }
+    .gbm-filter input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: inherit; font-size: 1rem; }
+    .gbm-records { width: 100%; margin-top: .6rem; padding: .7rem 1rem; border: 0; border-radius: 99px; background: color-mix(in srgb, var(--gb-brand) 10%, transparent); color: var(--gb-brand); font: inherit; font-weight: 500; font-size: .9rem; cursor: pointer; }
+    .dark .gbm-records { color: color-mix(in srgb, var(--gb-brand) 60%, #fff); }
+    .gbm-group { margin: 1.1rem 0 .5rem .3rem; font-size: .68rem; letter-spacing: .16em; text-transform: uppercase; color: rgb(107 114 128); }
+    .gbm-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: .6rem; }
+    .gbm-tile { position: relative; display: flex; flex-direction: column; align-items: center; gap: .35rem; padding: .85rem .3rem; border-radius: 1.1rem; background: rgba(155, 63, 88, .07); color: inherit; text-decoration: none; text-align: center; transition: transform .2s, background .2s; }
+    .gbm-tile:active { transform: scale(.94); }
+    .gbm-tile.is-active { background: var(--gb-brand); color: #fff; }
+    .gbm-tile .gbm-lbl { font-size: .72rem; letter-spacing: .02em; text-transform: none; line-height: 1.15; }
+    .gbm-badge { position: absolute; top: .35rem; right: .45rem; min-width: 1.1rem; padding: 0 .3rem; border-radius: 99px; background: #dc2626; color: #fff; font-size: .65rem; line-height: 1.1rem; font-weight: 600; }
+    .gbm-foot { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-top: 1.2rem; padding-top: 1rem; border-top: 1px solid rgba(120, 120, 120, .2); font-size: .9rem; }
+    .gbm-foot a, .gbm-foot button { color: var(--gb-brand); background: none; border: 0; font: inherit; cursor: pointer; text-decoration: none; }
+    .gbm-credit { margin-top: .9rem; text-align: center; font-size: .72rem; opacity: .6; }
+    .gbm-credit a { color: var(--gb-gold); font-weight: 500; text-decoration: none; }
+    @media (prefers-reduced-motion: reduce) { .gbm-sheet, .gbm-backdrop, .gbm-item, .gbm-dots, .gbm-x { transition: none !important; } }
+</style>

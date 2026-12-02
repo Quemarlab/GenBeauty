@@ -27,6 +27,18 @@ class SubscriberResource extends Resource
 
     protected static ?string $model = Subscriber::class;
 
+    protected static ?string $recordTitleAttribute = 'email';
+
+    public static function getGloballySearchableAttributes(): array
+    {
+        return ['email'];
+    }
+
+    public static function getGlobalSearchResultDetails(\Illuminate\Database\Eloquent\Model $record): array
+    {
+        return [];
+    }
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedEnvelope;
 
     protected static string|UnitEnum|null $navigationGroup = 'Customers';

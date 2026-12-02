@@ -144,6 +144,56 @@ Alpine.data('listing', (cfg) => ({
     },
 }));
 
+/* Site search overlay: live results, keyboard navigation, aborts stale requests. */
+Alpine.data('siteSearch', (url) => ({
+    open: false, q: '', groups: [], loading: false, searched: false, active: 0, timer: null, ctrl: null,
+    init() {
+        window.addEventListener('open-search', () => this.show());
+        window.addEventListener('keydown', (e) => {
+            const t = e.target, typing = ['INPUT', 'TEXTAREA', 'SELECT'].includes(t.tagName) || t.isContentEditable;
+            if ((e.key.toLowerCase() === 'k' && (e.ctrlKey || e.metaKey)) || (e.key === '/' && !typing && !e.ctrlKey && !e.metaKey)) { e.preventDefault(); this.open ? this.hide() : this.show(); }
+        });
+        this.$watch('open', (v) => { document.documentElement.style.overflow = v ? 'hidden' : ''; if (v) this.$nextTick(() => this.$refs.input.focus()); });
+    },
+    show() { this.open = true; if (!this.searched) this.run(); },
+    hide() { this.open = false; },
+    get rows() { let i = 0; return this.groups.map((g) => ({ label: g.label, items: g.items.map((it) => ({ ...it, idx: i++ })) })); },
+    get flat() { return this.rows.flatMap((g) => g.items); },
+    input() { clearTimeout(this.timer); this.timer = setTimeout(() => this.run(), 180); },
+    async run() {
+        this.ctrl?.abort(); this.ctrl = new AbortController(); this.loading = true;
+        try {
+            const r = await fetch(`${url}?json=1&q=${encodeURIComponent(this.q.trim())}`, { headers: { Accept: 'application/json' }, signal: this.ctrl.signal });
+            const d = await r.json(); this.groups = d.groups; this.active = 0; this.searched = true;
+        } catch (e) { if (e.name !== 'AbortError') this.groups = []; }
+        this.loading = false;
+    },
+    move(d) { const n = this.flat.length; if (!n) return; this.active = (this.active + d + n) % n; this.$nextTick(() => this.$refs.list.querySelector('[data-active="true"]')?.scrollIntoView({ block: 'nearest' })); },
+    go() { const it = this.flat[this.active]; if (it && this.q.trim().length < 2) { location.href = it.url; } else if (it) { location.href = it.url; } else if (this.q.trim()) { location.href = `${url}?q=${encodeURIComponent(this.q.trim())}`; } },
+    hl(text) {
+        const esc = (s) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        let out = esc(String(text ?? ''));
+        const re = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        this.q.trim().split(/\s+/).filter((w) => w.length > 1).forEach((w) => { out = out.replace(new RegExp('(' + re(esc(w)) + ')', 'ig'), '<mark>$1</mark>'); });
+        return out;
+    },
+}));
+
+/* Phone bottom bar: the ⋯ sheet opens/closes in place; swipe it down to dismiss. */
+Alpine.data('mobileNav', () => ({
+    open: false, dragY: 0, startY: null,
+    init() {
+        this.$watch('open', (v) => { document.documentElement.style.overflow = v ? 'hidden' : ''; });
+        window.addEventListener('resize', () => { if (window.innerWidth >= 1024) this.close(); });
+        window.addEventListener('open-search', () => this.close());
+    },
+    toggle() { this.open = !this.open; this.dragY = 0; },
+    close() { this.open = false; this.dragY = 0; },
+    ts(e) { this.startY = e.touches[0].clientY; },
+    tm(e) { if (this.startY === null) return; this.dragY = Math.max(0, e.touches[0].clientY - this.startY); },
+    te() { if (this.dragY > 90) this.close(); this.dragY = 0; this.startY = null; },
+}));
+
 /* Instant-feel navigation: warm the browser cache while the pointer rests on a link (or on touch start). */
 (() => {
     const seen = new Set(); let timer = null;
@@ -165,6 +215,12 @@ Alpine.data('listing', (cfg) => ({
 
 /* ---------- Motion ---------- */
 document.addEventListener('DOMContentLoaded', () => {
+    // Solid header once you scroll — for everyone, including people who asked their device for reduced motion.
+    const hdr = document.getElementById('site-header');
+    if (hdr) {
+        const paint = () => { const on = window.scrollY > 40; hdr.classList.toggle('bg-ivory/85', on); hdr.classList.toggle('backdrop-blur-lg', on); hdr.classList.toggle('shadow-sm', on); };
+        paint(); window.addEventListener('scroll', paint, { passive: true });
+    }
     if (reduced) return;
 
     // Smooth scrolling, driven by GSAP's ticker so ScrollTrigger stays in sync

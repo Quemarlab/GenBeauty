@@ -1,6 +1,6 @@
 <?php
 
-use App\Http\Controllers\{AccountController, AdminAlertController, AuthController, BookingController, FormController, PasswordController, SeoController, SiteController, SocialController};
+use App\Http\Controllers\{AccountController, AdminAlertController, AuthController, BookingController, FormController, PasswordController, SearchController, SeoController, SiteController, SocialController};
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [SiteController::class, 'home'])->name('home');
@@ -45,6 +45,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/email/verification-notification', [AccountController::class, 'resend'])->middleware('throttle:3,1')->name('verification.send');
 });
 
+Route::get('/search', [SearchController::class, 'index'])->middleware('throttle:90,1')->name('search');
 Route::get('/contact', [FormController::class, 'contact'])->name('contact');
 Route::post('/contact', [FormController::class, 'sendEnquiry'])->middleware('throttle:5,1')->name('contact.send');
 Route::post('/subscribe', [FormController::class, 'subscribe'])->middleware('throttle:5,1')->name('subscribe');

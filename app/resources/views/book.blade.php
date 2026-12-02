@@ -19,7 +19,7 @@
     <ol class="mb-10 grid grid-cols-4 gap-2 text-center text-xs font-semibold uppercase tracking-widest sm:text-sm" aria-label="Progress">
         @foreach(['Where', 'Price', 'Details', 'Review'] as $i => $label)
             <li class="relative pb-3" :class="step >= {{ $i + 1 }} ? 'text-brand' : 'text-ink/40'">
-                <button type="button" class="transition" @click="{{ $i + 1 }} < step && go({{ $i + 1 }})" :class="{{ $i + 1 }} < step ? 'cursor-pointer' : 'cursor-default'">{{ $i + 1 }}. {{ $label }}</button>
+                <button type="button" class="w-full py-2.5 transition" @click="{{ $i + 1 }} < step && go({{ $i + 1 }})" :class="{{ $i + 1 }} < step ? 'cursor-pointer' : 'cursor-default'">{{ $i + 1 }}. {{ $label }}</button>
                 <span class="absolute inset-x-0 bottom-0 h-1 rounded-full bg-ink/10"></span>
                 <span class="absolute bottom-0 left-0 h-1 rounded-full bg-brand transition-all duration-700 ease-out" :style="`width:${step >= {{ $i + 1 }} ? 100 : 0}%`"></span>
             </li>

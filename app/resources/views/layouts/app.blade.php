@@ -63,12 +63,13 @@
     @endif
     @include('partials.consent')
 
-    @unless(View::hasSection('bare') || request()->routeIs('book', 'book.thanks'))
-        <div class="fixed inset-x-0 bottom-0 z-40 bg-gradient-to-t from-ivory via-ivory/95 to-transparent p-3 pt-8 lg:hidden"><a href="{{ route('book') }}" class="btn btn-primary w-full shadow-xl">Book now</a></div>
+    @unless(View::hasSection('bare'))
+        @include('partials.search')
+        @include('partials.mobile-nav')
     @endunless
     @if(! View::hasSection('bare') && ($wa = setting('contact.whatsapp')))
         <a href="https://wa.me/{{ preg_replace('/\D/', '', $wa) }}" target="_blank" rel="noopener" aria-label="Chat on WhatsApp"
-           class="fixed bottom-20 right-4 z-40 grid h-14 w-14 lg:bottom-5 lg:right-5 place-items-center rounded-full bg-[#25D366] text-white shadow-xl transition hover:scale-110">
+           class="fixed bottom-5 right-5 z-40 hidden h-14 w-14 place-items-center rounded-full lg:grid bg-[#25D366] text-white shadow-xl transition hover:scale-110">
             <svg class="h-7 w-7" viewBox="0 0 24 24" fill="currentColor"><path d="M20.5 3.5A11.8 11.8 0 0 0 12 0C5.4 0 .1 5.3.1 11.9c0 2.1.5 4.1 1.6 5.9L0 24l6.4-1.7a11.9 11.9 0 0 0 5.6 1.4c6.6 0 11.9-5.3 11.9-11.9 0-3.2-1.2-6.2-3.4-8.3zM12 21.7a9.8 9.8 0 0 1-5-1.4l-.4-.2-3.8 1 1-3.7-.2-.4a9.8 9.8 0 1 1 8.4 4.7zm5.4-7.3c-.3-.1-1.7-.8-2-.9s-.5-.1-.7.1-.8.9-.9 1.1-.3.2-.6.1a8 8 0 0 1-4-3.5c-.3-.5.3-.5.9-1.6.1-.2 0-.4 0-.5l-.9-2.1c-.2-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.7 3.7 0 0 0-1.1 2.7c0 1.6 1.2 3.2 1.3 3.4s2.3 3.5 5.6 4.9c2.1.9 2.9.9 3.9.8.6-.1 1.7-.7 2-1.4s.2-1.3.2-1.4-.2-.2-.6-.4z"/></svg>
         </a>
     @endif

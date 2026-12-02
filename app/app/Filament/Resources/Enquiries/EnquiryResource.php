@@ -27,6 +27,18 @@ class EnquiryResource extends Resource
 
     protected static ?string $model = Enquiry::class;
 
+    protected static ?string $recordTitleAttribute = 'name';
+
+    public static function getGloballySearchableAttributes(): array
+    {
+        return ['name', 'email', 'phone', 'message'];
+    }
+
+    public static function getGlobalSearchResultDetails(\Illuminate\Database\Eloquent\Model $record): array
+    {
+        return ['Email' => $record->email, 'Status' => ucfirst($record->status)];
+    }
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedInbox;
 
     protected static string|UnitEnum|null $navigationGroup = 'Customers';

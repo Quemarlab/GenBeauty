@@ -37,8 +37,8 @@
         <div class="rounded-3xl bg-white p-8 shadow-sm">
             <h2 class="text-3xl">Studio details</h2>
             <ul class="mt-5 space-y-3 text-ink/75">
-                @if($v = setting('contact.email'))<li><strong>Email:</strong> <a class="text-brand" href="mailto:{{ $v }}">{{ $v }}</a></li>@endif
-                @if($v = setting('contact.phone'))<li><strong>Phone:</strong> <a class="text-brand" href="tel:{{ preg_replace('/\s+/', '', $v) }}">{{ $v }}</a></li>@endif
+                @if($v = setting('contact.email'))<li class="flex flex-wrap items-center gap-x-2"><strong>Email:</strong> <a class="tap text-brand" href="mailto:{{ $v }}">{{ $v }}</a></li>@endif
+                @if($v = setting('contact.phone'))<li class="flex flex-wrap items-center gap-x-2"><strong>Phone:</strong> <a class="tap text-brand" href="tel:{{ preg_replace('/\s+/', '', $v) }}">{{ $v }}</a></li>@endif
                 @if($v = setting('contact.hours'))<li><strong>Hours:</strong> {{ $v }}</li>@endif
                 @if($v = setting('contact.address'))<li><strong>Address:</strong> {{ $v }}</li>@endif
             </ul>

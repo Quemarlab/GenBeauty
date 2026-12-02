@@ -149,7 +149,7 @@
     <div class="mt-14 grid gap-8 md:grid-cols-3" data-stagger>
         @foreach($packages as $p)
             <div class="relative flex flex-col rounded-[2rem] border bg-white p-9 transition duration-500 hover:-translate-y-2 hover:shadow-2xl {{ $p->is_featured ? 'border-accent shadow-xl' : 'border-ink/10' }}">
-                @if($p->is_featured)<span class="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-accent px-4 py-1 text-[0.65rem] font-medium uppercase tracking-[0.25em] text-ink">Most popular</span>@endif
+                @if($p->is_featured)<span class="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-accent px-4 py-1 text-[0.7rem] font-medium uppercase tracking-[0.25em] text-ink">Most popular</span>@endif
                 <h3 class="text-4xl">{{ $p->name }}</h3>
                 <p class="text-ink/60">{{ $p->tagline }}</p>
                 <p class="mt-6 font-display text-5xl text-brand">{{ rwf($p->price) }}</p>
@@ -240,7 +240,7 @@
                 </figure>
             @endforeach
         </div>
-        <div class="mt-4 flex justify-center gap-2">@foreach($testimonials as $k => $t)<button type="button" @click="i = {{ $k }}" class="h-2 rounded-full transition-all duration-500" :class="i === {{ $k }} ? 'w-8 bg-brand' : 'w-2 bg-ink/25'" aria-label="Testimonial {{ $k + 1 }}"></button>@endforeach</div>
+        <div class="mt-4 flex justify-center gap-2">@foreach($testimonials as $k => $t)<button type="button" @click="i = {{ $k }}" class="grid h-6 place-items-center px-2" aria-label="Testimonial {{ $k + 1 }}"><span class="block h-2 rounded-full transition-all duration-500" :class="i === {{ $k }} ? 'w-8 bg-brand' : 'w-2 bg-ink/25'"></span></button>@endforeach</div>
     </div>
 </section>
 @endif

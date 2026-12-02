@@ -14,7 +14,7 @@
                         <span class="flex items-center justify-between gap-3"><span class="font-display text-3xl" x-text="l.name"></span><span class="rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-widest" :class="l.type === 'shop' ? 'bg-brand/10 text-brand' : 'bg-accent/20 text-ink'" x-text="l.type"></span></span>
                         <span class="mt-1 block text-ink/70" x-text="l.address"></span>
                         <span class="block text-sm text-ink/50" x-text="l.hours"></span>
-                        <a x-show="l.phone" :href="'tel:' + (l.phone || '').replace(/\s/g, '')" class="mt-1 block text-sm text-brand" x-text="l.phone" @click.stop></a>
+                        <a x-show="l.phone" :href="'tel:' + (l.phone || '').replace(/\s/g, '')" class="tap mt-1 block text-sm text-brand" x-text="l.phone" @click.stop></a>
                     </span>
                 </button>
             </template>

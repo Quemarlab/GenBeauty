@@ -13,7 +13,7 @@
         <x-field name="password" label="Password" type="password" autocomplete="current-password" required />
         <div class="flex items-center justify-between text-sm">
             <label class="flex cursor-pointer items-center gap-2"><input type="checkbox" name="remember" value="1" class="h-4 w-4 accent-[var(--color-brand)]"> Remember me</label>
-            <a href="{{ route('password.request') }}" class="link-u-brand link-u">Forgot password?</a>
+            <a href="{{ route('password.request') }}" class="link-u-brand link-u tap">Forgot password?</a>
         </div>
         <p x-show="message" x-cloak x-text="message" class="notice" :class="ok ? 'notice-ok' : 'notice-err'" role="alert"></p>
         <button class="btn btn-primary w-full !py-4" :disabled="busy"><span x-show="!busy">Sign in</span><span x-show="busy" x-cloak>Signing you in…</span></button>
@@ -21,6 +21,6 @@
 
 
     <p class="mt-8 text-center text-ink/65">New to GenBeauty? <a href="{{ route('register') }}" class="link-u-brand link-u font-medium">Create an account</a></p>
-    <p class="mt-2 text-center text-sm text-ink/45">Team member? <a href="{{ url('/admin/login') }}" class="link-u">Staff sign-in</a></p>
+    <p class="mt-2 text-center text-sm text-ink/45">Team member? <a href="{{ url('/admin/login') }}" class="link-u tap">Staff sign-in</a></p>
 </x-auth-shell>
 @endsection
