@@ -19,7 +19,7 @@ class PublicPageCache
         $flashed = $request->hasSession() && ($request->session()->has('success') || $request->session()->has('errors') || $request->session()->has('_old_input'));
         $response = $next($request);
 
-        if ($request->isMethod('GET') && $response->getStatusCode() === 200 && ! $flashed && ! $request->user() && ! $request->is(self::SKIP)
+        if ($request->isMethod('GET') && $response->getStatusCode() === 200 && ! $flashed && ! $request->user() && ! $request->is(self::SKIP) && ! $request->has('_partial')
             && str_contains((string) $response->headers->get('Content-Type'), 'text/html')) {
             $response->headers->set('Cache-Control', 'private, max-age=30');
         }

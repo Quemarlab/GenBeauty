@@ -97,3 +97,5 @@ Security rules worth knowing: earlier guest bookings are attached to an account 
 **Speed:** admin runs as an SPA (no full reloads between screens, links prefetch on hover); public pages prefetch on hover and are cached privately for 30 s; the gallery filters in the browser; forms submit without reloading.
 
 **Credit:** "Powered by Devs Team of Spota.rw" (config `genbeauty.powered_by`) appears in the site footer, sign-in screens, account area, error pages, admin and emails.
+
+**In-place listings:** the blog's category chips and page links use the same pattern as the gallery (`Alpine.data('listing')` in `resources/js/app.js`): the server returns just the changed part for `?_partial=1`, the browser swaps it and updates the URL, and every URL still works as a normal page (SEO, sharing, no-JS). To reuse it elsewhere: render the swappable part as a partial, return it when `request()->boolean('_partial')`, and wrap the page in `x-data="listing({...})"`.

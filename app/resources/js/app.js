@@ -113,6 +113,37 @@ Alpine.data('gallery', (cfg) => ({
     prev() { this.index = (this.index - 1 + this.items.length) % this.items.length; },
 }));
 
+/* In-place listings (blog categories + pagination): fetch just the changed part, swap it, keep the URL real.
+   Falls back to a normal page load if anything fails, so it can never leave a visitor stuck. */
+Alpine.data('listing', (cfg) => ({
+    current: cfg.current || 'all', categories: cfg.categories, loading: false,
+    init() {
+        window.addEventListener('popstate', () => { this.current = this.slugFromPath(); this.load(location.pathname + location.search, false); });
+    },
+    slugFromPath() { const m = location.pathname.match(new RegExp('/' + cfg.categoryPath + '/([^/]+)')); return m ? m[1] : 'all'; },
+    urlFor(slug) { return slug === 'all' ? cfg.base : cfg.base + '/' + cfg.categoryPath + '/' + slug; },
+    go(slug) { if (slug === this.current || this.loading) return; this.current = slug; this.load(this.urlFor(slug), true); },
+    paginate(e) {
+        const a = e.target.closest('[data-page-links] a[href]');
+        if (!a || this.loading) return;
+        e.preventDefault();
+        this.load(a.pathname + a.search, true);
+    },
+    async load(url, push) {
+        this.loading = true;
+        try {
+            const res = await fetch(url + (url.includes('?') ? '&' : '?') + '_partial=1', { headers: { 'X-Requested-With': 'XMLHttpRequest' }, credentials: 'same-origin' });
+            if (!res.ok) throw new Error(res.status);
+            this.$refs.results.innerHTML = await res.text();
+            if (push) history.pushState({}, '', url);
+            const c = this.categories[this.current];
+            document.title = (c ? c.name + ' — ' : '') + cfg.title;
+            if (push && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) this.$refs.results.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } catch (e) { location.href = url; return; }
+        this.loading = false;
+    },
+}));
+
 /* Instant-feel navigation: warm the browser cache while the pointer rests on a link (or on touch start). */
 (() => {
     const seen = new Set(); let timer = null;

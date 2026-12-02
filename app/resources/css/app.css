@@ -169,3 +169,8 @@ html.dark {
 .strength span { height: 4px; flex: 1; border-radius: 4px; background: color-mix(in srgb, var(--color-ink) 15%, transparent); transition: background .3s; }
 .toast { position: fixed; left: 50%; top: 1.25rem; z-index: 300; transform: translateX(-50%); max-width: 92vw; border-radius: 999px; padding: .8rem 1.5rem; font-size: .92rem; box-shadow: 0 16px 40px -12px rgba(0,0,0,.35); background: var(--color-plum); color: #fff; }
 .link-u-brand { color: var(--color-brand); }
+
+/* Cards that fade up in sequence whenever a list is (re)rendered — used by in-place listings. */
+.card-in { animation: card-in .6s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--i, 0) * 70ms); }
+@keyframes card-in { from { opacity: 0; transform: translateY(22px) scale(.98); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .card-in { animation: none; } }

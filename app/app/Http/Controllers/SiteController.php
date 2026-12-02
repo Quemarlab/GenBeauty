@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\{Album, Artist, GalleryItem, Location, Package, Page, Post, PostCategory, Service, Testimonial};
+use Illuminate\Http\Request;
 
 class SiteController extends Controller
 {
@@ -61,12 +62,21 @@ class SiteController extends Controller
         return view('page', compact('page'));
     }
 
-    public function blog(?string $category = null)
+    /**
+     * Normal visit  → full page (SEO, shareable, works without JavaScript).
+     * ?_partial=1   → only the post grid + pagination, which the category chips and page links swap in place (no reload).
+     * The partial uses its own URL (not a header) so browser caches can never mix the two up.
+     */
+    public function blog(Request $request, ?string $category = null)
     {
         $current = $category ? PostCategory::where('slug', $category)->firstOrFail() : null;
         $posts = Post::published()->with(['media', 'category'])
             ->when($current, fn ($q) => $q->where('post_category_id', $current->id))
-            ->paginate(9)->withQueryString();
+            ->paginate(9); // links deliberately carry only ?page=N (never ?_partial)
+
+        if ($request->boolean('_partial')) {
+            return view('blog._list', ['posts' => $posts, 'current' => $current]);
+        }
 
         return view('blog.index', ['posts' => $posts, 'categories' => PostCategory::has('posts')->get(), 'current' => $current]);
     }

@@ -1,8 +1,8 @@
 @php
     $siteName = setting('site.name', 'GenBeauty');
-    $pageTitle = trim($__env->yieldContent('title'));
+    $pageTitle = html_entity_decode(trim($__env->yieldContent('title')), ENT_QUOTES); // sections are HTML-escaped once already; avoid "&amp;amp;"
     $fullTitle = $pageTitle ? $pageTitle.' | '.$siteName : $siteName.' — '.setting('site.tagline', 'Make-up artistry');
-    $desc = trim($__env->yieldContent('description')) ?: setting('site.description', '');
+    $desc = html_entity_decode(trim($__env->yieldContent('description')), ENT_QUOTES) ?: setting('site.description', '');
     $ogImage = trim($__env->yieldContent('og_image')) ?: (setting_url('site.og_image') ?: setting_url('home.hero_image'));
     $canonical = trim($__env->yieldContent('canonical')) ?: url()->current();
     $brand = setting('theme.primary', '#9b3f58');
