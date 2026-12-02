@@ -10,6 +10,7 @@ use App\Filament\Resources\Artists\Tables\ArtistsTable;
 use App\Models\Artist;
 use BackedEnum;
 use UnitEnum;
+use App\Filament\Support\RoleAccess;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
@@ -17,6 +18,8 @@ use Filament\Tables\Table;
 
 class ArtistResource extends Resource
 {
+    use RoleAccess;
+
     protected static ?string $model = Artist::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedUserGroup;

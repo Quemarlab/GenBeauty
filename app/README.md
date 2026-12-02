@@ -51,3 +51,20 @@ Requirements: PHP ≥ 8.2 (select in cPanel → *MultiPHP Manager*), MySQL, exte
 - **Mobile app (React Native/Expo):** consume `/api/v1/*`. Auth/bookings/payments go in the same versioned group; Sanctum is installed.
 - **Payments:** add a `payments` module behind an interface (Stripe / Flutterwave / M-Pesa implementations), attach to a future `Booking` model.
 - **Bookings, reviews, Instagram feed, multi-language:** see the feature list agreed in chat.
+
+## Booking module
+
+| Piece | Where |
+|---|---|
+| Wizard (Where → Price → Details → Review) | `resources/views/book.blade.php`, `resources/js/maps.js` (Alpine `booking`) |
+| Price rules (single source of truth) | `app/Services/PriceCalculator.php` — package price (+ extra people) or custom: `level price × role multiplier + surcharge`, group discount, travel fee |
+| Kigali check / distance | `app/Services/Geo.php` (**approximate** polygon — refine via setting `geo.kigali_polygon` if edge cases matter) |
+| Create booking + notify team | `app/Services/BookingService.php` |
+| Cashier payments | Admin → Bookings → "Record payment" (`BookingsTable::recordPayment`); `Payment` model keeps `paid_amount`/`payment_status` in sync |
+| Online payments (later) | add a provider that creates `Payment` rows with `provider`, `provider_ref`, `status=pending→completed`; the sync already handles the rest |
+
+Money = whole RWF integers. USD (`usd_rate` in Site settings) is a display-only reference — never charged.
+
+Roles: `admin` (everything) · `manager` · `editor` (website content) · `artist` (only bookings assigned to them) · `accountant` (bookings + payments).
+
+**Maps providers (free, no API key):** tiles = OpenStreetMap via CARTO, routing = OSRM public demo server, search = Nominatim. These are fair-use services for low traffic. Before heavy traffic, switch to a paid/self-hosted provider (MapTiler/Stadia tiles, OpenRouteService or Mapbox routing) — all calls are isolated at the top of `resources/js/maps.js`.

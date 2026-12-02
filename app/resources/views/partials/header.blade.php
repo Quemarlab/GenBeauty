@@ -1,5 +1,5 @@
 @php
-    $nav = [['Home', 'home', '/'], ['Services', 'services', '/services*'], ['Gallery', 'gallery', '/gallery*'], ['Blog', 'blog', '/blog*'], ['About', 'about', '/about'], ['Contact', 'contact', '/contact']];
+    $nav = [['Home', 'home', '/'], ['Services', 'services', '/services*'], ['Gallery', 'gallery', '/gallery*'], ['Locations', 'locations', '/locations'], ['Blog', 'blog', '/blog*'], ['About', 'about', '/about'], ['Contact', 'contact', '/contact']];
 @endphp
 <header id="site-header" class="fixed inset-x-0 top-0 z-50 transition-colors duration-300" x-data="{ open: false }">
     <div class="wrap flex h-20 items-center justify-between">
@@ -18,7 +18,7 @@
                 </a>
             @endforeach
         </nav>
-        <a href="{{ route('contact') }}" class="btn btn-primary hidden lg:inline-flex" data-magnetic>Book now</a>
+        <a href="{{ route('book') }}" class="btn btn-primary hidden lg:inline-flex" data-magnetic>Book now</a>
         <button class="grid h-11 w-11 place-items-center rounded-full lg:hidden" @click="open = !open" :aria-expanded="open" aria-label="Menu">
             <span class="relative block h-3 w-6"><span class="absolute left-0 top-0 h-0.5 w-6 bg-ink transition" :class="open && 'translate-y-[5px] rotate-45'"></span><span class="absolute bottom-0 left-0 h-0.5 w-6 bg-ink transition" :class="open && '-translate-y-[5px] -rotate-45'"></span></span>
         </button>
@@ -28,7 +28,7 @@
             @foreach($nav as [$label, $route])
                 <a href="{{ route($route) }}" class="rounded-xl px-3 py-3 font-display text-3xl hover:bg-blush">{{ $label }}</a>
             @endforeach
-            <a href="{{ route('contact') }}" class="btn btn-primary mt-4">Book now</a>
+            <a href="{{ route('book') }}" class="btn btn-primary mt-4">Book now</a>
         </nav>
     </div>
 </header>

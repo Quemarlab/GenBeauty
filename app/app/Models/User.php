@@ -29,6 +29,6 @@ class User extends Authenticatable implements FilamentUser
     /** Only staff with a role may enter the admin portal. Customers (mobile app, later) have no role. */
     public function canAccessPanel(Panel $panel): bool
     {
-        return $this->hasAnyRole(['admin', 'manager', 'editor']);
+        return $this->hasAnyRole(['admin', 'manager', 'editor', 'artist', 'accountant']);
     }
 }

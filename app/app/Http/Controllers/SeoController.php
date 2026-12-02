@@ -13,7 +13,7 @@ class SeoController extends Controller
         $xml = Cache::remember('sitemap.xml', 3600, function () {
             $urls = [
                 [route('home'), now(), '1.0'], [route('services'), now(), '0.9'], [route('gallery'), now(), '0.8'],
-                [route('blog'), now(), '0.9'], [route('about'), now(), '0.7'], [route('contact'), now(), '0.7'],
+                [route('blog'), now(), '0.9'], [route('about'), now(), '0.7'], [route('locations'), now(), '0.8'], [route('book'), now(), '0.9'], [route('contact'), now(), '0.7'],
             ];
             foreach (Service::active()->get() as $s) { $urls[] = [route('services.show', $s->slug), $s->updated_at, '0.8']; }
             foreach (Album::active()->get() as $a) { $urls[] = [route('gallery.album', $a->slug), $a->updated_at, '0.6']; }

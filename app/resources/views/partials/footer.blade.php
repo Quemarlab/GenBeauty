@@ -18,7 +18,7 @@
         <div>
             <h2 class="font-sans text-xs font-semibold uppercase tracking-[0.25em] text-white">Explore</h2>
             <ul class="mt-5 space-y-3">
-                @foreach([['Services', 'services'], ['Gallery', 'gallery'], ['Blog', 'blog'], ['About', 'about'], ['Contact', 'contact']] as [$l, $r])
+                @foreach([['Book now', 'book'], ['Services', 'services'], ['Gallery', 'gallery'], ['Locations', 'locations'], ['Blog', 'blog'], ['About', 'about'], ['Contact', 'contact']] as [$l, $r])
                     <li><a href="{{ route($r) }}" class="transition hover:text-accent">{{ $l }}</a></li>
                 @endforeach
             </ul>

@@ -2,7 +2,7 @@
 
 namespace Database\Seeders;
 
-use App\Models\{Album, Artist, Page, Post, PostCategory, Service, Setting, Testimonial, User};
+use App\Models\{Album, Artist, Location, Package, Page, PersonRole, Post, PostCategory, Service, ServiceLevel, Setting, Testimonial, User};
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 use Spatie\Permission\Models\Role;
@@ -11,7 +11,7 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        foreach (['admin', 'manager', 'editor'] as $r) {
+        foreach (['admin', 'manager', 'editor', 'artist', 'accountant'] as $r) {
             Role::findOrCreate($r, 'web');
         }
 
@@ -29,6 +29,10 @@ class DatabaseSeeder extends Seeder
             'home.hero_title' => 'Beauty, beautifully done.',
             'home.hero_subtitle' => 'Professional make-up artistry for brides, events and shoots. Book your transformation today.',
             'home.hero_cta_label' => 'Book a session',
+            'travel.fee_kigali' => 5000,
+            'travel.fee_outside' => 25000,
+            'currency.usd_rate' => 1450,
+            'pricing.group_discounts' => [['min_people' => 4, 'percent' => 5], ['min_people' => 8, 'percent' => 10]],
             'contact.email' => 'hello@genbeauty.test',
             'contact.phone' => '',
             'contact.whatsapp' => '',
@@ -48,11 +52,11 @@ class DatabaseSeeder extends Seeder
 
         if (Service::count() === 0) {
             foreach ([
-                ['Bridal Make-up', 'Bridal', 'Your wedding-day look, tested in a trial and made to last from vows to the last dance.', 150, 120],
-                ['Soft Glam', 'Everyday', 'Radiant skin, defined eyes and a polished finish for dinners and dates.', 60, 60],
-                ['Photoshoot & Editorial', 'Creative', 'Camera-ready make-up designed for lighting, lenses and long shoot days.', 90, 90],
-                ['Event & Party Glam', 'Events', 'Bold or beautiful, a full-face look for galas, graduations and celebrations.', 70, 75],
-                ['Make-up Lessons', 'Learn', 'One-to-one lessons to master your own face, products and techniques.', 80, 120],
+                ['Bridal Make-up', 'Bridal', 'Your wedding-day look, tested in a trial and made to last from vows to the last dance.', 150000, 120],
+                ['Soft Glam', 'Everyday', 'Radiant skin, defined eyes and a polished finish for dinners and dates.', 30000, 60],
+                ['Photoshoot & Editorial', 'Creative', 'Camera-ready make-up designed for lighting, lenses and long shoot days.', 60000, 90],
+                ['Event & Party Glam', 'Events', 'Bold or beautiful, a full-face look for galas, graduations and celebrations.', 45000, 75],
+                ['Make-up Lessons', 'Learn', 'One-to-one lessons to master your own face, products and techniques.', 70000, 120],
             ] as $i => [$n, $c, $d, $p, $m]) {
                 Service::create(['name' => $n, 'category' => $c, 'short_description' => $d, 'price_from' => $p, 'duration_minutes' => $m, 'is_featured' => $i < 3, 'sort_order' => $i, 'description' => '<p>'.$d.'</p>']);
             }
@@ -70,6 +74,31 @@ class DatabaseSeeder extends Seeder
 
         if (Artist::count() === 0) {
             Artist::create(['name' => 'Lead Artist', 'role' => 'Founder & Make-up Artist', 'bio' => 'Update this biography in the admin portal.', 'sort_order' => 0]);
+        }
+
+        if (Location::count() === 0) {
+            Location::create(['type' => 'shop', 'name' => 'GenBeauty Studio — Kigali Heights', 'address' => 'KG 7 Ave, Kimihurura, Kigali', 'city' => 'Kigali', 'lat' => -1.9536, 'lng' => 30.0927, 'phone' => '+250 700 000 000', 'hours' => 'Mon–Sat, 8am – 6pm', 'description' => 'Our flagship studio. Relaxed, well-lit and fully equipped.', 'sort_order' => 0]);
+            Location::create(['type' => 'shop', 'name' => 'GenBeauty Nyamirambo', 'address' => 'Nyamirambo, Nyarugenge, Kigali', 'city' => 'Kigali', 'lat' => -1.9760, 'lng' => 30.0440, 'phone' => '+250 700 000 001', 'hours' => 'Mon–Sat, 9am – 6pm', 'sort_order' => 1]);
+            Location::create(['type' => 'site', 'name' => 'Wedding Pop-up — Kigali Convention Centre', 'address' => 'KG 2 Roundabout, Kigali', 'city' => 'Kigali', 'lat' => -1.9540, 'lng' => 30.0938, 'description' => 'Seasonal pop-up site for wedding parties.', 'sort_order' => 2]);
+        }
+
+        if (Package::count() === 0) {
+            Package::create(['name' => 'Glow Essentials', 'tagline' => 'Fresh, polished, everyday', 'price' => 35000, 'people_included' => 1, 'duration_minutes' => 60, 'includes' => ['Skin prep & primer', 'Full-face soft glam', 'Lashes', 'Touch-up kit'], 'sort_order' => 0]);
+            Package::create(['name' => 'Bridal Signature', 'tagline' => 'The full wedding-day experience', 'price' => 180000, 'people_included' => 1, 'extra_person_price' => 40000, 'duration_minutes' => 150, 'includes' => ['Bridal trial session', 'Full bridal make-up', 'Premium lashes', 'Touch-up kit', 'Photo-ready finish'], 'is_featured' => true, 'sort_order' => 1]);
+            Package::create(['name' => 'Bridal Party', 'tagline' => 'Bride + 4 — everyone camera-ready', 'price' => 320000, 'people_included' => 5, 'extra_person_price' => 35000, 'duration_minutes' => 300, 'includes' => ['Bridal make-up', '4 bridesmaid / family looks', 'Lashes for everyone', 'Two artists on the day'], 'sort_order' => 2]);
+        }
+
+        if (ServiceLevel::count() === 0) {
+            ServiceLevel::create(['name' => 'Basic', 'description' => 'Natural, quick and fresh.', 'price' => 25000, 'duration_minutes' => 45, 'sort_order' => 0]);
+            ServiceLevel::create(['name' => 'Advanced', 'description' => 'Full glam with contour, lashes and detail.', 'price' => 45000, 'duration_minutes' => 75, 'sort_order' => 1]);
+            ServiceLevel::create(['name' => 'Ceremony', 'description' => 'Long-wear, photo-ready finish for your big moment.', 'price' => 70000, 'duration_minutes' => 105, 'sort_order' => 2]);
+        }
+
+        if (PersonRole::count() === 0) {
+            PersonRole::create(['name' => 'Bride', 'multiplier' => 2.0, 'surcharge' => 0, 'sort_order' => 0]);
+            PersonRole::create(['name' => 'Bridesmaid', 'multiplier' => 1.0, 'sort_order' => 1]);
+            PersonRole::create(['name' => 'Mother / family', 'multiplier' => 1.0, 'sort_order' => 2]);
+            PersonRole::create(['name' => 'Guest', 'multiplier' => 1.0, 'sort_order' => 3]);
         }
 
         Album::firstOrCreate(['slug' => 'bridal'], ['title' => 'Bridal', 'sort_order' => 0]);

@@ -20,7 +20,7 @@ class ServiceForm
                 TextInput::make('name')->required(),
                 TextInput::make('slug')->helperText('Auto-generated if blank.'),
                 TextInput::make('category')->helperText('e.g. Bridal, Events, Learn — used to group services.'),
-                TextInput::make('price_from')->numeric()->prefix('$')->label('Starting price'),
+                TextInput::make('price_from')->numeric()->prefix('RWF')->label('Starting price (RWF)'),
                 TextInput::make('duration_minutes')->numeric()->suffix('min'),
                 TextInput::make('sort_order')->numeric()->default(0),
                 Textarea::make('short_description')->rows(2)->maxLength(300)->columnSpanFull(),

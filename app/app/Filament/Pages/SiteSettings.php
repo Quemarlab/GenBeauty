@@ -6,6 +6,7 @@ use App\Models\Setting;
 use BackedEnum;
 use Filament\Forms\Components\ColorPicker;
 use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
@@ -47,6 +48,8 @@ class SiteSettings extends Page implements HasSchemas
         'contact_address' => 'contact.address', 'contact_hours' => 'contact.hours', 'contact_map' => 'contact.map_embed',
         'social_instagram' => 'social.instagram', 'social_facebook' => 'social.facebook', 'social_tiktok' => 'social.tiktok', 'social_youtube' => 'social.youtube',
         'theme_primary' => 'theme.primary', 'theme_accent' => 'theme.accent',
+        'travel_fee_kigali' => 'travel.fee_kigali', 'travel_fee_outside' => 'travel.fee_outside',
+        'usd_rate' => 'currency.usd_rate', 'group_discounts' => 'pricing.group_discounts',
         'analytics_ga' => 'analytics.ga_id', 'analytics_search_console' => 'analytics.search_console',
     ];
 
@@ -97,6 +100,18 @@ class SiteSettings extends Page implements HasSchemas
                     TextInput::make('social_facebook')->url(),
                     TextInput::make('social_tiktok')->url(),
                     TextInput::make('social_youtube')->url(),
+                ])->columns(2),
+                Tab::make('Pricing & travel')->icon(Heroicon::OutlinedBanknotes)->schema([
+                    TextInput::make('travel_fee_kigali')->label('Travel fee — client INSIDE Kigali (RWF)')->numeric()->prefix('RWF')->minValue(0)->required()
+                        ->helperText('Added when we travel to a client whose pin is inside Kigali.'),
+                    TextInput::make('travel_fee_outside')->label('Travel fee — client OUTSIDE Kigali (RWF)')->numeric()->prefix('RWF')->minValue(0)->required(),
+                    TextInput::make('usd_rate')->label('USD reference rate (RWF per 1 USD)')->numeric()->minValue(1)->required()
+                        ->helperText('Only used to show "≈ $" next to prices as a courtesy. Clients always pay in RWF.'),
+                    Repeater::make('group_discounts')->label('Group discounts (custom pricing only)')->columnSpanFull()->addActionLabel('Add discount tier')
+                        ->schema([
+                            TextInput::make('min_people')->label('From (people)')->numeric()->minValue(2)->required(),
+                            TextInput::make('percent')->label('Discount %')->numeric()->minValue(1)->maxValue(90)->suffix('%')->required(),
+                        ])->columns(2)->default([]),
                 ])->columns(2),
                 Tab::make('Analytics')->icon(Heroicon::OutlinedChartBar)->schema([
                     TextInput::make('analytics_ga')->label('Google Analytics ID')->placeholder('G-XXXXXXXXXX'),

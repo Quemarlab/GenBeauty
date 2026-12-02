@@ -10,6 +10,7 @@ use App\Filament\Resources\Subscribers\Tables\SubscribersTable;
 use App\Models\Subscriber;
 use BackedEnum;
 use UnitEnum;
+use App\Filament\Support\RoleAccess;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
@@ -17,6 +18,13 @@ use Filament\Tables\Table;
 
 class SubscriberResource extends Resource
 {
+    use RoleAccess;
+
+    public static function allowedRoles(): array
+    {
+        return ['manager'];
+    }
+
     protected static ?string $model = Subscriber::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedEnvelope;

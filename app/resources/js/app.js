@@ -26,7 +26,13 @@ Alpine.data('compare', () => ({
     },
 }));
 
-Alpine.start();
+// Maps/booking code (Leaflet) is a separate chunk — only fetched on pages that ask for it.
+(async () => {
+    if (document.querySelector('[data-maps]')) {
+        (await import('./maps.js')).register(Alpine);
+    }
+    Alpine.start();
+})();
 
 /* ---------- Motion ---------- */
 document.addEventListener('DOMContentLoaded', () => {

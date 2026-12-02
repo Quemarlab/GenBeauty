@@ -8,7 +8,7 @@
         <h3 class="mt-2 text-3xl">{{ $service->name }}</h3>
         <p class="mt-3 line-clamp-3 text-ink/70">{{ $service->short_description }}</p>
         <div class="mt-5 flex items-center justify-between text-sm font-semibold">
-            <span>@if($service->price_from)From ${{ number_format($service->price_from, 0) }}@endif @if($service->duration_minutes)<span class="font-normal text-ink/50">· {{ $service->duration_minutes }} min</span>@endif</span>
+            <span>@if($service->price_from)From {{ rwf($service->price_from) }}@endif @if($service->duration_minutes)<span class="font-normal text-ink/50">· {{ $service->duration_minutes }} min</span>@endif</span>
             <span class="text-brand transition group-hover:translate-x-1">Details →</span>
         </div>
     </div>

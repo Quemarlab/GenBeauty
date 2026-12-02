@@ -10,6 +10,7 @@ use App\Filament\Resources\PostCategories\Tables\PostCategoriesTable;
 use App\Models\PostCategory;
 use BackedEnum;
 use UnitEnum;
+use App\Filament\Support\RoleAccess;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
@@ -17,6 +18,8 @@ use Filament\Tables\Table;
 
 class PostCategoryResource extends Resource
 {
+    use RoleAccess;
+
     protected static ?string $model = PostCategory::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedTag;

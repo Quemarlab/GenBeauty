@@ -10,6 +10,7 @@ use App\Filament\Resources\Enquiries\Tables\EnquiriesTable;
 use App\Models\Enquiry;
 use BackedEnum;
 use UnitEnum;
+use App\Filament\Support\RoleAccess;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
@@ -17,6 +18,13 @@ use Filament\Tables\Table;
 
 class EnquiryResource extends Resource
 {
+    use RoleAccess;
+
+    public static function allowedRoles(): array
+    {
+        return ['manager', 'accountant'];
+    }
+
     protected static ?string $model = Enquiry::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedInbox;

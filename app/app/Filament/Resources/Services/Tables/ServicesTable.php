@@ -18,7 +18,7 @@ class ServicesTable
             SpatieMediaLibraryImageColumn::make('image')->collection('image')->conversion('card')->square(),
             TextColumn::make('name')->searchable(),
             TextColumn::make('category')->badge(),
-            TextColumn::make('price_from')->money('USD'),
+            TextColumn::make('price_from')->formatStateUsing(fn ($state) => $state ? rwf($state) : '—'),
             TextColumn::make('duration_minutes')->suffix(' min'),
             IconColumn::make('is_featured')->boolean()->label('Home'),
             IconColumn::make('is_active')->boolean()->label('Visible'),

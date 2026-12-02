@@ -31,3 +31,27 @@ if (! function_exists('jsonld')) {
         return json_encode(['@context' => 'https://schema.org'] + $data, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG);
     }
 }
+
+if (! function_exists('rwf')) {
+    /** rwf(150000) → "RWF 150,000". RWF is the only currency anyone can pay in. */
+    function rwf(int|float|null $amount): string
+    {
+        return 'RWF '.number_format((float) $amount, 0);
+    }
+}
+
+if (! function_exists('usd_rate')) {
+    /** RWF per 1 USD, set by the manager in Site settings → Pricing & travel. */
+    function usd_rate(): float
+    {
+        return max(1.0, (float) setting('currency.usd_rate', 1450));
+    }
+}
+
+if (! function_exists('usd_ref')) {
+    /** "≈ $103" — display-only reference. Never charged. */
+    function usd_ref(int|float|null $amountRwf): string
+    {
+        return '≈ $'.number_format(((float) $amountRwf) / usd_rate(), 0);
+    }
+}

@@ -11,9 +11,9 @@
     </article>
     <aside class="lg:col-span-4">
         <div class="sticky top-28 rounded-3xl bg-white p-8 shadow-lg" data-reveal="right">
-            @if($service->price_from)<p class="text-sm text-ink/60">Starting from</p><p class="font-display text-6xl text-brand">${{ number_format($service->price_from, 0) }}</p>@endif
+            @if($service->price_from)<p class="text-sm text-ink/60">Starting from</p><p class="font-display text-5xl text-brand">{{ rwf($service->price_from) }}</p><p class="text-sm text-ink/50" title="Reference only — payments are in RWF">{{ usd_ref($service->price_from) }} <span class="text-xs">(reference)</span></p>@endif
             @if($service->duration_minutes)<p class="mt-2 text-ink/70">About {{ $service->duration_minutes }} minutes</p>@endif
-            <a href="{{ route('contact', ['service' => $service->name]) }}" class="btn btn-primary mt-8 w-full" data-magnetic>Book this service</a>
+            <a href="{{ route('book') }}" class="btn btn-primary mt-8 w-full" data-magnetic>Book now</a>
         </div>
     </aside>
 </div>
@@ -22,6 +22,6 @@
     <div class="mt-10 grid gap-8 md:grid-cols-3" data-stagger>@foreach($others as $s)<x-service-card :service="$s" />@endforeach</div></section>
 @endif
 @push('schema')
-<script type="application/ld+json">{!! jsonld(array_filter(['@type' => 'Service', 'name' => $service->name, 'description' => $service->short_description, 'url' => url()->current(), 'provider' => ['@type' => 'BeautySalon', 'name' => setting('site.name'), 'url' => url('/')], 'category' => $service->category, 'offers' => $service->price_from ? ['@type' => 'Offer', 'price' => $service->price_from, 'priceCurrency' => 'USD'] : null])) !!}</script>
+<script type="application/ld+json">{!! jsonld(array_filter(['@type' => 'Service', 'name' => $service->name, 'description' => $service->short_description, 'url' => url()->current(), 'provider' => ['@type' => 'BeautySalon', 'name' => setting('site.name'), 'url' => url('/')], 'category' => $service->category, 'offers' => $service->price_from ? ['@type' => 'Offer', 'price' => $service->price_from, 'priceCurrency' => 'RWF'] : null])) !!}</script>
 @endpush
 @endsection

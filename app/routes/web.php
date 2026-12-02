@@ -1,6 +1,6 @@
 <?php
 
-use App\Http\Controllers\{FormController, SeoController, SiteController};
+use App\Http\Controllers\{BookingController, FormController, SeoController, SiteController};
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [SiteController::class, 'home'])->name('home');
@@ -12,6 +12,13 @@ Route::get('/about', [SiteController::class, 'about'])->name('about');
 Route::get('/blog', [SiteController::class, 'blog'])->name('blog');
 Route::get('/blog/category/{category}', [SiteController::class, 'blog'])->name('blog.category');
 Route::get('/blog/{slug}', [SiteController::class, 'post'])->name('blog.show');
+
+Route::get('/locations', [BookingController::class, 'locations'])->name('locations');
+Route::get('/book', [BookingController::class, 'create'])->name('book');
+Route::post('/book', [BookingController::class, 'store'])->middleware('throttle:6,1')->name('book.store');
+Route::post('/book/quote', [BookingController::class, 'quote'])->middleware('throttle:60,1')->name('book.quote');
+Route::post('/book/location', [BookingController::class, 'location'])->middleware('throttle:60,1')->name('book.location');
+Route::get('/book/thanks/{reference}', [BookingController::class, 'thanks'])->middleware('signed')->name('book.thanks');
 
 Route::get('/contact', [FormController::class, 'contact'])->name('contact');
 Route::post('/contact', [FormController::class, 'sendEnquiry'])->middleware('throttle:5,1')->name('contact.send');

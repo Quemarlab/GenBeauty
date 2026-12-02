@@ -11,7 +11,7 @@
             <h1 class="h-xl mt-5" data-split>{{ setting('home.hero_title', 'Beauty, beautifully done.') }}</h1>
             <p class="mt-7 max-w-xl text-lg text-ink/70" data-reveal data-delay="0.5">{{ setting('home.hero_subtitle') }}</p>
             <div class="mt-10 flex flex-wrap gap-4" data-reveal data-delay="0.7">
-                <a href="{{ route('contact') }}" class="btn btn-primary" data-magnetic>{{ setting('home.hero_cta_label', 'Book a session') }}</a>
+                <a href="{{ route('book') }}" class="btn btn-primary" data-magnetic>{{ setting('home.hero_cta_label', 'Book a session') }}</a>
                 <a href="{{ route('gallery') }}" class="btn btn-ghost" data-magnetic>View our work</a>
             </div>
         </div>
@@ -116,7 +116,7 @@
         <div class="pointer-events-none absolute -right-20 -top-20 h-72 w-72 rounded-full bg-white/10 blur-2xl"></div>
         <h2 class="h-lg mx-auto max-w-3xl">Ready for your best look yet?</h2>
         <p class="mx-auto mt-5 max-w-xl text-white/85">Tell us about your day and we'll craft the perfect make-up for it.</p>
-        <a href="{{ route('contact') }}" class="btn btn-light mt-9" data-magnetic>Book your session</a>
+        <a href="{{ route('book') }}" class="btn btn-light mt-9" data-magnetic>Book your session</a>
     </div>
 </section>
 @endsection
