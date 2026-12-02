@@ -1,0 +1,62 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../**/*.blade.php';
+@source '../**/*.js';
+
+/* Brand colours come from Admin → Site settings (injected as --brand / --accent in the layout). */
+@theme {
+    --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
+    --color-brand: var(--brand, #b4577a);
+    --color-accent: var(--accent, #c9a36b);
+    --color-ink: #2a1f26;
+    --color-ivory: #fbf7f3;
+    --color-blush: #f4e7e6;
+    --color-plum: #3d2433;
+}
+
+@layer base {
+    html { scroll-behavior: auto; -webkit-text-size-adjust: 100%; }
+    body { @apply bg-ivory text-ink font-sans antialiased; }
+    h1, h2, h3, h4 { @apply font-display tracking-tight; }
+    ::selection { background: var(--color-brand); color: #fff; }
+    img { @apply max-w-full; }
+}
+
+@layer components {
+    .wrap { @apply mx-auto w-full max-w-7xl px-5 sm:px-8; }
+    .eyebrow { @apply text-xs font-semibold uppercase tracking-[0.28em] text-brand; }
+    .h-xl { @apply font-display text-5xl leading-[1.02] sm:text-7xl lg:text-8xl; }
+    .h-lg { @apply font-display text-4xl leading-tight sm:text-5xl lg:text-6xl; }
+    .btn { @apply inline-flex items-center justify-center gap-2 rounded-full px-7 py-3.5 text-sm font-semibold tracking-wide transition duration-300 will-change-transform; }
+    .btn-primary { @apply bg-brand text-white shadow-lg shadow-brand/25 hover:shadow-xl hover:shadow-brand/40 hover:-translate-y-0.5; }
+    .btn-ghost { @apply border border-ink/20 text-ink hover:border-brand hover:text-brand; }
+    .btn-light { @apply bg-white text-ink hover:bg-blush; }
+    .card { @apply overflow-hidden rounded-3xl bg-white shadow-[0_10px_40px_-15px_rgba(61,36,51,.18)] transition duration-500 hover:-translate-y-1.5 hover:shadow-[0_25px_60px_-20px_rgba(61,36,51,.3)]; }
+    .prose-gb { @apply max-w-none text-lg leading-relaxed text-ink/85; }
+    .prose-gb h2 { @apply mt-12 mb-4 text-4xl; }
+    .prose-gb h3 { @apply mt-8 mb-3 text-3xl; }
+    .prose-gb p, .prose-gb ul, .prose-gb ol { @apply my-5; }
+    .prose-gb ul { @apply list-disc pl-6; }
+    .prose-gb ol { @apply list-decimal pl-6; }
+    .prose-gb a { @apply text-brand underline underline-offset-4; }
+    .prose-gb img { @apply my-8 rounded-2xl; }
+    .prose-gb blockquote { @apply my-8 border-l-4 border-accent pl-6 font-display text-2xl italic; }
+    .field { @apply w-full rounded-2xl border border-ink/15 bg-white px-5 py-3.5 text-base outline-none transition focus:border-brand focus:ring-4 focus:ring-brand/15; }
+    .placeholder-art { background: radial-gradient(circle at 30% 20%, color-mix(in srgb, var(--color-accent) 45%, white), transparent 55%), radial-gradient(circle at 80% 80%, color-mix(in srgb, var(--color-brand) 45%, white), transparent 55%), var(--color-blush); }
+}
+
+/* Animations only hide content when JS is running, so SEO crawlers & no-JS users still see everything. */
+.js [data-reveal], .js [data-stagger] > * { opacity: 0; }
+@media (prefers-reduced-motion: reduce) {
+    .js [data-reveal], .js [data-stagger] > * { opacity: 1 !important; transform: none !important; }
+}
+
+.marquee { display: flex; width: max-content; animation: marquee 38s linear infinite; }
+@keyframes marquee { to { transform: translateX(-50%); } }
+.split-word { display: inline-block; overflow: hidden; vertical-align: bottom; }
+.split-word > span { display: inline-block; will-change: transform; }
+[x-cloak] { display: none !important; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }

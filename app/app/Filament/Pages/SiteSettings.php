@@ -1,0 +1,118 @@
+<?php
+
+namespace App\Filament\Pages;
+
+use App\Models\Setting;
+use BackedEnum;
+use Filament\Forms\Components\ColorPicker;
+use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
+use Filament\Notifications\Notification;
+use Filament\Pages\Page;
+use Filament\Schemas\Components\Tabs;
+use Filament\Schemas\Components\Tabs\Tab;
+use Filament\Schemas\Concerns\InteractsWithSchemas;
+use Filament\Schemas\Contracts\HasSchemas;
+use Filament\Schemas\Schema;
+use Filament\Support\Icons\Heroicon;
+use UnitEnum;
+
+/**
+ * Everything the manager can change about the site without a developer.
+ * Form field name => settings key. Add a field here + use setting('key') in a view = new editable value.
+ */
+class SiteSettings extends Page implements HasSchemas
+{
+    use InteractsWithSchemas;
+
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCog6Tooth;
+
+    protected static string|UnitEnum|null $navigationGroup = 'Settings';
+
+    protected static ?string $navigationLabel = 'Site settings';
+
+    protected static ?string $title = 'Site settings';
+
+    protected string $view = 'filament.pages.site-settings';
+
+    public ?array $data = [];
+
+    /** @var array<string,string> */
+    private const MAP = [
+        'site_name' => 'site.name', 'site_tagline' => 'site.tagline', 'site_description' => 'site.description',
+        'site_logo' => 'site.logo', 'site_favicon' => 'site.favicon', 'site_og_image' => 'site.og_image',
+        'hero_title' => 'home.hero_title', 'hero_subtitle' => 'home.hero_subtitle', 'hero_cta_label' => 'home.hero_cta_label', 'hero_image' => 'home.hero_image',
+        'contact_email' => 'contact.email', 'contact_phone' => 'contact.phone', 'contact_whatsapp' => 'contact.whatsapp',
+        'contact_address' => 'contact.address', 'contact_hours' => 'contact.hours', 'contact_map' => 'contact.map_embed',
+        'social_instagram' => 'social.instagram', 'social_facebook' => 'social.facebook', 'social_tiktok' => 'social.tiktok', 'social_youtube' => 'social.youtube',
+        'theme_primary' => 'theme.primary', 'theme_accent' => 'theme.accent',
+        'analytics_ga' => 'analytics.ga_id', 'analytics_search_console' => 'analytics.search_console',
+    ];
+
+    public static function canAccess(): bool
+    {
+        return auth()->user()?->hasAnyRole(['admin', 'manager']) ?? false;
+    }
+
+    public function mount(): void
+    {
+        $state = [];
+        foreach (self::MAP as $field => $key) {
+            $state[$field] = Setting::get($key);
+        }
+        $this->form->fill($state);
+    }
+
+    public function form(Schema $schema): Schema
+    {
+        return $schema->statePath('data')->components([
+            Tabs::make()->persistTabInQueryString()->tabs([
+                Tab::make('Brand')->icon(Heroicon::OutlinedSparkles)->schema([
+                    TextInput::make('site_name')->required(),
+                    TextInput::make('site_tagline'),
+                    Textarea::make('site_description')->rows(3)->helperText('Default description Google shows for the home page.'),
+                    FileUpload::make('site_logo')->image()->disk('public')->directory('brand')->helperText('No logo yet? The site shows the name as a styled wordmark.'),
+                    FileUpload::make('site_favicon')->image()->disk('public')->directory('brand'),
+                    FileUpload::make('site_og_image')->label('Social share image')->image()->disk('public')->directory('brand')->helperText('1200×630 recommended. Shown when the site is shared on WhatsApp, Facebook…'),
+                    ColorPicker::make('theme_primary')->label('Primary colour'),
+                    ColorPicker::make('theme_accent')->label('Accent colour'),
+                ])->columns(2),
+                Tab::make('Home page')->icon(Heroicon::OutlinedHome)->schema([
+                    TextInput::make('hero_title')->columnSpanFull(),
+                    Textarea::make('hero_subtitle')->rows(2)->columnSpanFull(),
+                    TextInput::make('hero_cta_label'),
+                    FileUpload::make('hero_image')->image()->disk('public')->directory('brand')->imageEditor(),
+                ])->columns(2),
+                Tab::make('Contact')->icon(Heroicon::OutlinedPhone)->schema([
+                    TextInput::make('contact_email')->email(),
+                    TextInput::make('contact_phone'),
+                    TextInput::make('contact_whatsapp')->helperText('International format, digits only, e.g. 254700000000'),
+                    TextInput::make('contact_hours'),
+                    Textarea::make('contact_address')->rows(2),
+                    Textarea::make('contact_map')->label('Google Maps embed URL')->rows(2)->helperText('Maps → Share → Embed a map → copy the src="…" URL.'),
+                ])->columns(2),
+                Tab::make('Social')->icon(Heroicon::OutlinedShare)->schema([
+                    TextInput::make('social_instagram')->url(),
+                    TextInput::make('social_facebook')->url(),
+                    TextInput::make('social_tiktok')->url(),
+                    TextInput::make('social_youtube')->url(),
+                ])->columns(2),
+                Tab::make('Analytics')->icon(Heroicon::OutlinedChartBar)->schema([
+                    TextInput::make('analytics_ga')->label('Google Analytics ID')->placeholder('G-XXXXXXXXXX'),
+                    TextInput::make('analytics_search_console')->label('Search Console verification code')->helperText('The content="…" value of the google-site-verification tag.'),
+                ])->columns(2),
+            ]),
+        ]);
+    }
+
+    public function save(): void
+    {
+        foreach ($this->form->getState() as $field => $value) {
+            if (isset(self::MAP[$field])) {
+                Setting::put(self::MAP[$field], $value);
+            }
+        }
+        Notification::make()->title('Settings saved')->success()->send();
+    }
+}
