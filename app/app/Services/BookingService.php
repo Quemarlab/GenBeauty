@@ -10,7 +10,7 @@ class BookingService
 {
     public function __construct(private PriceCalculator $prices, private Geo $geo) {}
 
-    public function create(array $data, ?string $ip = null): Booking
+    public function create(array $data, ?string $ip = null, ?int $userId = null): Booking
     {
         $location = null;
         if ($data['mode'] === 'studio') {
@@ -42,7 +42,8 @@ class BookingService
             'subtotal' => $quote['subtotal'], 'discount' => $quote['discount'], 'travel_fee' => $quote['travel_fee'], 'total' => $quote['total'],
             'usd_rate' => $quote['usd_rate'],
             'event_date' => $data['event_date'], 'event_time' => $data['event_time'] ?? null, 'notes' => $data['notes'] ?? null,
-            'ip' => $ip,
+            'ip' => $ip, 'user_id' => $userId,
+            'consent_at' => now(), 'consent_version' => config('genbeauty.privacy_version'),
         ]));
 
         Notices::bookingCreated($booking);

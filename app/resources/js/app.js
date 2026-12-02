@@ -35,6 +35,95 @@ Alpine.data('compare', () => ({
     },
 }));
 
+/* ---------- Forms without page reloads ----------
+   <form x-data="ajaxForm" @submit.prevent="submit($event)"> posts via fetch, shows field errors inline,
+   and follows the server's redirect. Without JavaScript the same form still works as a normal POST. */
+Alpine.data('ajaxForm', (opts = {}) => ({
+    busy: false, errors: {}, message: '', ok: false,
+    async submit(ev) {
+        const form = ev.target.closest('form') || ev.target;
+        this.busy = true; this.errors = {}; this.message = ''; this.ok = false;
+        try {
+            const res = await fetch(form.action, {
+                method: (form.getAttribute('method') || 'POST').toUpperCase(), credentials: 'same-origin', body: new FormData(form),
+                headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest', 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '' },
+            });
+            let d = {}; try { d = await res.json(); } catch (e) { /* non-JSON */ }
+            if (res.status === 422) { this.errors = d.errors || {}; this.message = Object.values(this.errors).flat()[0] || d.message || 'Please check the highlighted fields.'; }
+            else if (res.status === 419) { this.message = 'Your session expired. Refreshing…'; setTimeout(() => location.reload(), 900); }
+            else if (res.status === 429) { this.message = 'Too many attempts. Please wait a minute and try again.'; }
+            else if (!res.ok) { this.message = 'Something went wrong on our side. Please try again.'; }
+            else {
+                this.ok = true; this.message = d.message || 'Done.';
+                if (opts.toast) window.dispatchEvent(new CustomEvent('toast', { detail: this.message }));
+                if (opts.reset !== false && !d.redirect) form.reset();
+                if (d.redirect) setTimeout(() => { location.href = d.redirect; }, opts.delay ?? 450);
+            }
+        } catch (e) { this.message = 'Connection problem — please check your internet and try again.'; }
+        this.busy = false;
+    },
+    err(k) { return (this.errors[k] || [])[0]; },
+}));
+
+Alpine.data('toast', (initial = '') => ({
+    msg: initial, timer: null,
+    init() { if (this.msg) this.hide(4500); },
+    show(m) { this.msg = m; this.hide(4000); },
+    hide(ms) { clearTimeout(this.timer); this.timer = setTimeout(() => (this.msg = ''), ms); },
+}));
+
+/* Cookie consent: essentials always; analytics (Google Analytics) ONLY after the visitor opts in. */
+Alpine.data('consent', (gaId = null) => ({
+    open: false, choice: null,
+    init() {
+        try { this.choice = localStorage.getItem('gb-consent'); } catch (e) { /* private mode */ }
+        if (!this.choice) setTimeout(() => (this.open = true), 1600); else this.apply();
+        window.addEventListener('open-consent', () => (this.open = true));
+    },
+    save(c) { this.choice = c; try { localStorage.setItem('gb-consent', c); } catch (e) { /* ignore */ } this.open = false; this.apply(); },
+    apply() {
+        if (this.choice !== 'all' || !gaId || window.__gaLoaded) return;
+        window.__gaLoaded = true;
+        const s = document.createElement('script'); s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=' + gaId; document.head.appendChild(s);
+        window.dataLayer = window.dataLayer || []; window.gtag = function () { dataLayer.push(arguments); };
+        gtag('js', new Date()); gtag('config', gaId, { anonymize_ip: true });
+    },
+}));
+
+/* Gallery: filter chips swap the photos in place — no reload. The URL still updates (shareable, SEO-friendly). */
+Alpine.data('gallery', (cfg) => ({
+    filter: cfg.current || 'all', albums: cfg.albums, base: cfg.base, open: false, items: [], index: 0,
+    init() {
+        window.addEventListener('popstate', () => { const m = location.pathname.match(/\/gallery\/([^/]+)/); this.filter = m ? m[1] : 'all'; });
+    },
+    matches(album) { return this.filter === 'all' || this.filter === album; },
+    get album() { return this.albums.find((a) => a.slug === this.filter); },
+    setFilter(slug) {
+        this.filter = slug;
+        history.pushState({}, '', slug === 'all' ? this.base : this.base + '/' + slug);
+        document.title = (this.album ? this.album.title + ' — ' : '') + cfg.title;
+    },
+    openAt(el) {
+        const vis = [...this.$root.querySelectorAll('[data-g]')].filter((e) => e.offsetParent !== null);
+        this.items = vis.map((e) => ({ src: e.dataset.full, alt: e.dataset.alt }));
+        this.index = Math.max(0, vis.indexOf(el)); this.open = true; document.documentElement.style.overflow = 'hidden';
+    },
+    close() { this.open = false; document.documentElement.style.overflow = ''; },
+    next() { this.index = (this.index + 1) % this.items.length; },
+    prev() { this.index = (this.index - 1 + this.items.length) % this.items.length; },
+}));
+
+/* Instant-feel navigation: warm the browser cache while the pointer rests on a link (or on touch start). */
+(() => {
+    const seen = new Set(); let timer = null;
+    const ok = (a) => a && a.origin === location.origin && !a.hash && !a.target && !a.hasAttribute('download') && !/^\/(admin|logout|auth|email|account\/export)/.test(a.pathname) && a.pathname !== location.pathname;
+    const warm = (a) => { if (!ok(a) || seen.has(a.href)) return; seen.add(a.href); const l = document.createElement('link'); l.rel = 'prefetch'; l.href = a.href; document.head.appendChild(l); };
+    document.addEventListener('mouseover', (e) => { const a = e.target.closest?.('a[href]'); if (!a) return; clearTimeout(timer); timer = setTimeout(() => warm(a), 70); }, { passive: true });
+    document.addEventListener('mouseout', () => clearTimeout(timer), { passive: true });
+    document.addEventListener('touchstart', (e) => warm(e.target.closest?.('a[href]')), { passive: true });
+})();
+
+
 // Maps/booking code (Leaflet) is a separate chunk — only fetched on pages that ask for it.
 (async () => {
     if (document.querySelector('[data-maps]')) {

@@ -1,6 +1,6 @@
 <?php
 
-use App\Http\Controllers\{AdminAlertController, BookingController, FormController, SeoController, SiteController};
+use App\Http\Controllers\{AccountController, AdminAlertController, AuthController, BookingController, FormController, PasswordController, SeoController, SiteController, SocialController};
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [SiteController::class, 'home'])->name('home');
@@ -19,6 +19,31 @@ Route::post('/book', [BookingController::class, 'store'])->middleware('throttle:
 Route::post('/book/quote', [BookingController::class, 'quote'])->middleware('throttle:60,1')->name('book.quote');
 Route::post('/book/location', [BookingController::class, 'location'])->middleware('throttle:60,1')->name('book.location');
 Route::get('/book/thanks/{reference}', [BookingController::class, 'thanks'])->middleware('signed')->name('book.thanks');
+
+// ---- Customer accounts (staff sign in at /admin/login) ----
+Route::middleware('guest')->group(function () {
+    Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:20,1')->name('login.attempt');
+    Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
+    Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:10,1')->name('register.store');
+    Route::get('/forgot-password', [PasswordController::class, 'request'])->name('password.request');
+    Route::post('/forgot-password', [PasswordController::class, 'email'])->middleware('throttle:5,1')->name('password.email');
+    Route::get('/reset-password/{token}', [PasswordController::class, 'reset'])->name('password.reset');
+    Route::post('/reset-password', [PasswordController::class, 'update'])->middleware('throttle:10,1')->name('password.update');
+    Route::get('/auth/google', [SocialController::class, 'redirect'])->name('auth.google');
+    Route::get('/auth/google/callback', [SocialController::class, 'callback'])->name('auth.google.callback');
+});
+Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+Route::middleware('auth')->group(function () {
+    Route::get('/account', [AccountController::class, 'index'])->name('account');
+    Route::post('/account/profile', [AccountController::class, 'update'])->name('account.update');
+    Route::post('/account/password', [AccountController::class, 'password'])->middleware('throttle:10,1')->name('account.password');
+    Route::get('/account/export', [AccountController::class, 'export'])->name('account.export');
+    Route::post('/account/delete', [AccountController::class, 'destroy'])->name('account.destroy');
+    Route::get('/email/verify', [AccountController::class, 'verifyNotice'])->name('verification.notice');
+    Route::get('/email/verify/{id}/{hash}', [AccountController::class, 'verify'])->middleware('signed')->name('verification.verify');
+    Route::post('/email/verification-notification', [AccountController::class, 'resend'])->middleware('throttle:3,1')->name('verification.send');
+});
 
 Route::get('/contact', [FormController::class, 'contact'])->name('contact');
 Route::post('/contact', [FormController::class, 'sendEnquiry'])->middleware('throttle:5,1')->name('contact.send');

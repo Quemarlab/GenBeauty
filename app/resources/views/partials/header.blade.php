@@ -18,7 +18,14 @@
                 </a>
             @endforeach
         </nav>
-        <div class="hidden items-center gap-3 lg:flex"><button type="button" x-data="themeToggle" @click="toggle()" class="grid h-11 w-11 place-items-center rounded-full border border-ink/15 text-ink/80 transition hover:border-brand hover:text-brand" :aria-label="dark ? 'Switch to light mode' : 'Switch to dark mode'" :title="dark ? 'Light mode' : 'Dark mode'">
+        <div class="hidden items-center gap-3 lg:flex">@auth
+                <a href="{{ route('account') }}" class="flex items-center gap-2 rounded-full border border-ink/15 py-1 pl-1 pr-4 text-sm transition hover:border-brand hover:text-brand" title="My account">
+                    @if(auth()->user()->avatar)<img src="{{ auth()->user()->avatar }}" alt="" referrerpolicy="no-referrer" class="h-8 w-8 rounded-full object-cover">@else<span class="grid h-8 w-8 place-items-center rounded-full bg-brand text-xs font-medium text-white">{{ auth()->user()->initials() }}</span>@endif
+                    <span class="hidden xl:inline">Account</span></a>
+            @else
+                <a href="{{ route('login') }}" class="link-u px-1 text-sm font-medium text-ink/80 hover:text-brand">Sign in</a>
+            @endauth
+            <button type="button" x-data="themeToggle" @click="toggle()" class="grid h-11 w-11 place-items-center rounded-full border border-ink/15 text-ink/80 transition hover:border-brand hover:text-brand" :aria-label="dark ? 'Switch to light mode' : 'Switch to dark mode'" :title="dark ? 'Light mode' : 'Dark mode'">
             <svg x-show="!dark" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
             <svg x-show="dark" x-cloak class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
         </button><a href="{{ route('book') }}" class="btn btn-primary" data-magnetic>Book now</a></div>
@@ -34,7 +41,7 @@
             @foreach($nav as [$label, $route])
                 <a href="{{ route($route) }}" class="rounded-xl px-3 py-3 font-display text-3xl hover:bg-blush">{{ $label }}</a>
             @endforeach
-            <a href="{{ route('book') }}" class="btn btn-primary mt-4">Book now</a>
+            <div class="mt-4 grid grid-cols-2 gap-3">@auth<a href="{{ route('account') }}" class="btn btn-ghost">My account</a>@else<a href="{{ route('login') }}" class="btn btn-ghost">Sign in</a>@endauth<a href="{{ route('book') }}" class="btn btn-primary">Book now</a></div>
         </nav>
     </div>
 </header>

@@ -1,0 +1,1 @@
+<span style="font-family:'Cormorant Garamond',Georgia,serif;font-size:1.7rem;font-weight:500;line-height:1;white-space:nowrap">Gen<span style="font-family:'Pinyon Script',cursive;font-size:2.1rem;color:{{ setting('theme.primary', '#9b3f58') }};font-weight:400">Beauty</span></span>

@@ -38,7 +38,8 @@
     </td></tr>
     <tr><td align="center" style="padding:24px 12px;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.7;color:#9a8790;">
       {{ $brand }}@if($phone) · {{ $phone }}@endif @if($contactEmail) · {{ $contactEmail }}@endif<br>
-      You received this email because of activity on {{ $brand }}.
+      You received this email because of activity on {{ $brand }}.<br>
+      Powered by Devs Team of <a href="{{ config('genbeauty.powered_by.url') }}" style="color:{{ $accent }};text-decoration:none;">{{ config('genbeauty.powered_by.name') }}</a>
     </td></tr>
   </table>
 </td></tr>

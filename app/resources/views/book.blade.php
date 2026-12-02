@@ -211,6 +211,12 @@
             <div><label class="mb-2 block text-sm font-medium" for="ct">Preferred time</label><input id="ct" x-model="form.event_time" type="time" class="field"></div>
             <div class="sm:col-span-2"><label class="mb-2 block text-sm font-medium" for="cm">Anything we should know?</label><textarea id="cm" x-model="form.notes" rows="4" class="field" placeholder="Skin type, the look you want, the venue, photos you love…"></textarea></div>
         </div>
+        <label class="mt-6 flex cursor-pointer items-start gap-3 rounded-2xl bg-white p-5 text-sm text-ink/75 shadow-sm">
+            <input type="checkbox" x-model="form.consent" class="mt-1 h-4 w-4 shrink-0 accent-[var(--color-brand)]">
+            <span>I agree to the <a href="{{ url('/privacy-policy') }}" target="_blank" class="link-u-brand link-u">Privacy Policy</a> and <a href="{{ url('/terms') }}" target="_blank" class="link-u-brand link-u">Terms</a>. My details are used only to handle this booking.</span>
+        </label>
+        <p class="mt-2 px-1 text-sm text-red-600" x-text="err('consent')"></p>
+        @auth<p class="mt-4 text-sm text-ink/55">Signed in as <strong>{{ auth()->user()->name }}</strong> — this booking will appear in <a href="{{ route('account') }}" class="link-u-brand link-u">your account</a>.</p>@else<p class="mt-4 text-sm text-ink/55">Have an account? <a href="{{ route('login') }}" class="link-u-brand link-u">Sign in</a> to track this booking and skip typing next time.</p>@endauth
         <div class="mt-8 flex justify-between"><button type="button" class="btn btn-ghost" @click="go(2)">← Back</button><button type="button" class="btn btn-primary" :disabled="!canNext()" :class="!canNext() && 'opacity-40'" @click="next()">Review →</button></div>
     </section>
 

@@ -40,6 +40,28 @@ class DatabaseSeeder extends Seeder
         return null;
     }
 
+    /** Turns a legal HTML file into page blocks: one editable "Text section" per <h2>. */
+    private function legalBlocks(string $file): array
+    {
+        $html = file_get_contents(database_path("seeders/legal/$file"));
+        $html = strtr($html, [
+            '{{SITE}}' => setting('site.name', 'GenBeauty'), '{{EMAIL}}' => setting('contact.email', 'hello@genbeauty.test'),
+            '{{VERSION}}' => config('genbeauty.privacy_version'), '{{DATE}}' => now()->format('F j, Y'),
+            '{{ADDRESS}}' => setting('contact.address') ? ' or visit us at '.e(setting('contact.address')) : '',
+        ]);
+        $parts = preg_split('/(?=<h2>)/', $html, -1, PREG_SPLIT_NO_EMPTY);
+        $blocks = [];
+        foreach ($parts as $part) {
+            if (preg_match('#^<h2>(.*?)</h2>(.*)$#s', $part, $m)) {
+                $blocks[] = ['type' => 'text', 'data' => ['heading' => trim(strip_tags($m[1])), 'body' => trim($m[2])]];
+            } else {
+                $blocks[] = ['type' => 'text', 'data' => ['heading' => null, 'body' => trim($part)]];
+            }
+        }
+
+        return $blocks;
+    }
+
     public function run(): void
     {
         foreach (['admin', 'manager', 'editor', 'artist', 'accountant'] as $r) {
@@ -196,6 +218,13 @@ class DatabaseSeeder extends Seeder
             ] as $i => [$title, $cat, $art, $excerpt, $body]) {
                 $p = Post::create(['post_category_id' => $cats[$cat]->id, 'user_id' => $admin->id, 'status' => 'published', 'published_at' => now()->subDays($i * 4 + 1), 'title' => $title, 'excerpt' => $excerpt, 'content' => $body]);
                 $this->attach($p, $art, 'cover');
+            }
+        }
+
+        // ---------------------------------------------------------------- legal pages (editable like any page)
+        foreach (['privacy-policy' => ['Privacy Policy', 'privacy.html', 'How we collect, use and protect your personal information.'], 'terms' => ['Terms of Service', 'terms.html', 'The terms for booking and using our services.']] as $slug => [$title, $file, $desc]) {
+            if (! Page::where('slug', $slug)->exists()) {
+                Page::create(['slug' => $slug, 'title' => $title, 'blocks' => $this->legalBlocks($file), 'meta_description' => $desc]);
             }
         }
 

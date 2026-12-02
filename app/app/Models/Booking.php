@@ -14,7 +14,7 @@ class Booking extends Model
         'reference', 'kind', 'status', 'user_id', 'customer_name', 'customer_email', 'customer_phone',
         'mode', 'location_id', 'address', 'lat', 'lng', 'in_kigali', 'distance_km',
         'pricing_type', 'package_id', 'people_count', 'items', 'subtotal', 'discount', 'travel_fee', 'total', 'usd_rate',
-        'event_date', 'event_time', 'notes', 'payment_status', 'paid_amount', 'ip',
+        'event_date', 'event_time', 'notes', 'payment_status', 'paid_amount', 'ip', 'consent_at', 'consent_version',
     ];
 
     protected $casts = [

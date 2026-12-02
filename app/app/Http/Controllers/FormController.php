@@ -16,7 +16,7 @@ class FormController extends Controller
     {
         // Honeypot: bots fill the hidden "website" field, humans never see it.
         if ($request->filled('website')) {
-            return back();
+            return $this->respond($request, 'Thank you!');
         }
         $data = $request->validate([
             'name' => ['required', 'string', 'max:120'],
@@ -24,20 +24,22 @@ class FormController extends Controller
             'phone' => ['nullable', 'string', 'max:40'],
             'service' => ['nullable', 'string', 'max:120'],
             'message' => ['required', 'string', 'min:10', 'max:3000'],
-        ]);
-        Enquiry::create($data + ['ip' => $request->ip()]);
+            'consent' => ['accepted'],
+        ], ['consent.accepted' => 'Please accept the Privacy Policy so we can reply to you.']);
+        unset($data['consent']);
+        Enquiry::create($data + ['ip' => $request->ip(), 'consent_at' => now(), 'consent_version' => config('genbeauty.privacy_version')]);
 
-        return redirect()->route('contact')->with('success', 'Thank you! We received your message and will reply shortly.');
+        return $this->respond($request, 'Thank you! We received your message and will reply shortly.', route('contact'));
     }
 
     public function subscribe(Request $request)
     {
         if ($request->filled('website')) {
-            return back();
+            return $this->respond($request, 'You are subscribed — welcome!');
         }
         $data = $request->validate(['email' => ['required', 'email:rfc', 'max:160']]);
-        Subscriber::firstOrCreate(['email' => strtolower($data['email'])], ['subscribed_at' => now()]);
+        Subscriber::firstOrCreate(['email' => strtolower($data['email'])], ['subscribed_at' => now(), 'consent_at' => now(), 'consent_version' => config('genbeauty.privacy_version')]);
 
-        return back()->with('subscribed', 'You are subscribed — welcome!');
+        return $this->respond($request, 'You are subscribed — welcome!');
     }
 }

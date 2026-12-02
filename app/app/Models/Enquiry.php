@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Enquiry extends Model
 {
-    protected $fillable = ['name', 'email', 'phone', 'service', 'message', 'status', 'ip'];
+    protected $fillable = ['name', 'email', 'phone', 'service', 'message', 'status', 'ip', 'consent_at', 'consent_version'];
 
     protected static function booted(): void
     {

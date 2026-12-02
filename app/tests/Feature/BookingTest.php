@@ -32,7 +32,7 @@ class BookingTest extends TestCase
 
         return array_merge([
             'mode' => 'studio', 'location_id' => Location::first()->id, 'pricing_type' => 'package', 'package_id' => $pkg->id,
-            'kind' => 'booking', 'customer_name' => 'Aline Uwase', 'customer_email' => 'aline@example.com', 'customer_phone' => '+250788000000',
+            'kind' => 'booking', 'consent' => true, 'customer_name' => 'Aline Uwase', 'customer_email' => 'aline@example.com', 'customer_phone' => '+250788000000',
             'event_date' => now()->addDays(10)->toDateString(),
         ], $over);
     }

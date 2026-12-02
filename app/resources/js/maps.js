@@ -135,7 +135,7 @@ export function register(Alpine) {
             pricingType: null, packageId: cfg.preselectPackage || null, peopleCount: 1,
             people: [{ role_id: cfg.roles[0]?.id ?? null, level_id: cfg.levels[0]?.id ?? null }],
             quote: null, quoteError: '', quoting: false, shownTotal: 0,
-            form: { customer_name: '', customer_email: '', customer_phone: '', event_date: '', event_time: '', notes: '', website: '' },
+            form: { customer_name: cfg.prefill?.name ?? '', customer_email: cfg.prefill?.email ?? '', customer_phone: cfg.prefill?.phone ?? '', event_date: '', event_time: '', notes: '', website: '', consent: false },
             errors: {}, submitting: false, today: new Date().toISOString().slice(0, 10),
 
             init() {
@@ -254,7 +254,7 @@ export function register(Alpine) {
             canNext() {
                 if (this.step === 1) return this.mode === 'studio' ? !!this.locationId : this.mode === 'home' ? !!this.pin && !this.zone.outOfRwanda : false;
                 if (this.step === 2) return !!this.quote;
-                if (this.step === 3) return this.form.customer_name.trim() && /.+@.+\..+/.test(this.form.customer_email) && this.form.customer_phone.trim().length >= 7 && this.form.event_date;
+                if (this.step === 3) return this.form.customer_name.trim() && /.+@.+\..+/.test(this.form.customer_email) && this.form.customer_phone.trim().length >= 7 && this.form.event_date && this.form.consent;
                 return true;
             },
             go(n) { this.step = n; this.$nextTick(() => { this.$refs.top.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' }); if (n === 1 && m.map) setTimeout(() => m.map.invalidateSize(), 200); }); },

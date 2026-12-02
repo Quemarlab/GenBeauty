@@ -24,7 +24,7 @@ class NotificationsTest extends TestCase
     {
         $this->postJson('/book', array_merge([
             'mode' => 'studio', 'location_id' => Location::first()->id, 'pricing_type' => 'package', 'package_id' => Package::first()->id,
-            'kind' => 'booking', 'customer_name' => 'Aline Uwase', 'customer_email' => 'aline@example.com', 'customer_phone' => '+250788000000',
+            'kind' => 'booking', 'consent' => true, 'customer_name' => 'Aline Uwase', 'customer_email' => 'aline@example.com', 'customer_phone' => '+250788000000',
             'event_date' => now()->addDays(5)->toDateString(),
         ], $over))->assertOk();
 
@@ -69,7 +69,7 @@ class NotificationsTest extends TestCase
 
     public function test_enquiry_sends_auto_reply_and_alerts_staff(): void
     {
-        $this->post('/contact', ['name' => 'Jane', 'email' => 'jane@example.com', 'message' => 'I would like to book bridal make-up please.'])->assertRedirect();
+        $this->post('/contact', ['name' => 'Jane', 'email' => 'jane@example.com', 'message' => 'I would like to book bridal make-up please.', 'consent' => 1])->assertRedirect();
         Mail::assertSent(BrandedMail::class, fn ($m) => $m->hasTo('jane@example.com'));
         Mail::assertSent(BrandedMail::class, fn ($m) => $m->hasTo('admin@genbeauty.test') && str_contains($m->subjectLine, 'New enquiry'));
     }

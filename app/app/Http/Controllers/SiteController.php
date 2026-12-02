@@ -34,12 +34,19 @@ class SiteController extends Controller
         return view('services.show', ['service' => $service, 'others' => Service::active()->where('id', '!=', $service->id)->with('media')->take(3)->get()]);
     }
 
+    /**
+     * Every photo is rendered once (good for SEO, no extra requests). The filter chips then show/hide them in the
+     * browser, so switching albums never reloads the page. /gallery/{album} still works as a direct, shareable link.
+     */
     public function gallery(?string $album = null)
     {
         $current = $album ? Album::active()->where('slug', $album)->firstOrFail() : null;
-        $items = GalleryItem::active()->with('media')->when($current, fn ($q) => $q->where('album_id', $current->id))->get();
 
-        return view('gallery', ['items' => $items, 'albums' => Album::active()->has('items')->get(), 'current' => $current]);
+        return view('gallery', [
+            'items' => GalleryItem::active()->with(['media', 'album'])->get(),
+            'albums' => Album::active()->has('items')->get(),
+            'current' => $current,
+        ]);
     }
 
     public function about()

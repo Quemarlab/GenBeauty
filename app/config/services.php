@@ -35,4 +35,12 @@ return [
         ],
     ],
 
+
+    // "Continue with Google" — create credentials at console.cloud.google.com (see README). Leave empty to hide the button.
+    'google' => [
+        'client_id' => env('GOOGLE_CLIENT_ID'),
+        'client_secret' => env('GOOGLE_CLIENT_SECRET'),
+        'redirect' => env('GOOGLE_REDIRECT_URI', env('APP_URL').'/auth/google/callback'),
+    ],
+
 ];

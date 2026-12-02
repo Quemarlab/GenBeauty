@@ -27,6 +27,7 @@ class BookingController extends Controller
                 'usdRate' => usd_rate(),
                 'discounts' => collect(setting('pricing.group_discounts', []))->map(fn ($d) => ['min' => (int) $d['min_people'], 'percent' => (float) $d['percent']])->values(),
                 'preselectPackage' => (int) $request->query('package'),
+                'prefill' => auth()->check() ? ['name' => auth()->user()->name, 'email' => auth()->user()->email, 'phone' => auth()->user()->phone] : null,
                 'center' => [-1.9441, 30.0619], // Kigali
                 'kigali' => setting('geo.kigali_polygon') ?: Geo::KIGALI_DEFAULT,
             ],
@@ -68,8 +69,9 @@ class BookingController extends Controller
             'event_time' => ['nullable', 'date_format:H:i'],
             'address' => ['nullable', 'string', 'max:255'],
             'notes' => ['nullable', 'string', 'max:2000'],
-        ]);
-        $booking = $service->create($data, $request->ip());
+            'consent' => ['accepted'],
+        ], ['consent.accepted' => 'Please accept the Privacy Policy to continue.']);
+        $booking = $service->create($data, $request->ip(), $request->user()?->id);
 
         // Signed URL: only the person who just booked (or someone they share the link with) can open the summary.
         $url = URL::signedRoute('book.thanks', ['reference' => $booking->reference]);

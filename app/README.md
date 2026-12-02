@@ -78,3 +78,22 @@ Roles: `admin` (everything) · `manager` · `editor` (website content) · `artis
 - **Maps:** key-free OpenStreetMap tiles by default; paste a provider URL in Site settings → Maps to switch.
 - **Sample artwork:** `database/sample-art/generate_art.py` → `svg/` → `render_png.ps1` → `png/` (seeded into the media library). Replace everything from the admin portal; re-seed with `php artisan migrate:fresh --seed` (dev only — wipes data).
 - **Local dev server:** `PHP_CLI_SERVER_WORKERS=4 php artisan serve --port=8123` (PowerShell: `$env:PHP_CLI_SERVER_WORKERS='4'`) so one slow request can't block the rest.
+
+## Accounts, privacy, errors
+
+**Customer accounts** (`/login`, `/register`, `/account`): email + password, or Google. Staff sign in at `/admin/login`. Forms post via `fetch` (inline errors, no reload) and still work without JavaScript. Customers see their bookings, edit their profile, **download their data** and **delete their account** (bookings stay for accounting, unlinked).
+Security rules worth knowing: earlier guest bookings are attached to an account **only after the email is verified** (otherwise anyone could register with someone else's email); a Google sign-in never takes over an unverified password account (its password is wiped); password-reset replies never reveal whether an email has an account; logins are rate-limited.
+
+**Google sign-in setup** (the button appears automatically once configured):
+1. console.cloud.google.com → create/select a project → *APIs & Services → OAuth consent screen* (External, add app name + support email).
+2. *Credentials → Create credentials → OAuth client ID → Web application*.
+3. *Authorized redirect URIs*: `http://127.0.0.1:8123/auth/google/callback` (local) and `https://YOURDOMAIN/auth/google/callback` (live).
+4. Put the Client ID / Secret in `.env`: `GOOGLE_CLIENT_ID=…`, `GOOGLE_CLIENT_SECRET=…` (and set `APP_URL` correctly), then `php artisan config:clear`.
+
+**Privacy:** the Privacy Policy and Terms are seeded as normal pages (Admin → Pages → `privacy-policy`, `terms`) from `database/seeders/legal/*.html`. Every form requires consent and stores `consent_at` + `consent_version` (bump `genbeauty.privacy_version` in `config/genbeauty.php` when the policy changes materially). Analytics loads only after the visitor accepts cookies. **Have a lawyer review both documents** (cancellation rules, retention periods and the company's legal name/address are business decisions).
+
+**Errors:** branded 404 / 403 / 419 / 429 / 500 / 502 / 503 pages (`resources/views/errors`, standalone — they work even if the database is down). Errors are logged to `storage/logs/laravel.log`.
+
+**Speed:** admin runs as an SPA (no full reloads between screens, links prefetch on hover); public pages prefetch on hover and are cached privately for 30 s; the gallery filters in the browser; forms submit without reloading.
+
+**Credit:** "Powered by Devs Team of Spota.rw" (config `genbeauty.powered_by`) appears in the site footer, sign-in screens, account area, error pages, admin and emails.

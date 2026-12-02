@@ -51,10 +51,10 @@ class AdminPanelTest extends TestCase
 
     public function test_contact_form_stores_enquiry_and_blocks_bots(): void
     {
-        $this->post('/contact', ['name' => 'Jane', 'email' => 'jane@example.com', 'message' => 'I would like to book bridal make-up.'])->assertRedirect('/contact');
+        $this->post('/contact', ['name' => 'Jane', 'email' => 'jane@example.com', 'message' => 'I would like to book bridal make-up.', 'consent' => 1])->assertRedirect('/contact');
         $this->assertDatabaseHas('enquiries', ['email' => 'jane@example.com']);
 
-        $this->post('/contact', ['name' => 'Bot', 'email' => 'bot@example.com', 'message' => 'spam spam spam spam', 'website' => 'http://spam'])->assertRedirect();
+        $this->post('/contact', ['name' => 'Bot', 'email' => 'bot@example.com', 'message' => 'spam spam spam spam', 'website' => 'http://spam', 'consent' => 1])->assertRedirect();
         $this->assertDatabaseMissing('enquiries', ['email' => 'bot@example.com']);
     }
 }
