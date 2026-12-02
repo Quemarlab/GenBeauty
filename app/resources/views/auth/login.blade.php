@@ -5,6 +5,8 @@
 @section('content')
 <x-auth-shell title="Welcome back" subtitle="Sign in">
     @if(session('success'))<p class="notice notice-ok mb-5" role="status">{{ session('success') }}</p>@endif
+    @include('auth.google', ['label' => 'Continue with Google'])
+
     <form action="{{ route('login.attempt') }}" method="POST" x-data="ajaxForm" @submit.prevent="submit($event)" class="space-y-4" novalidate>
         @csrf
         <x-field name="email" label="Email address" type="email" autocomplete="email" required :value="old('email')" />
@@ -17,7 +19,6 @@
         <button class="btn btn-primary w-full !py-4" :disabled="busy"><span x-show="!busy">Sign in</span><span x-show="busy" x-cloak>Signing you in…</span></button>
     </form>
 
-    @include('auth.google')
 
     <p class="mt-8 text-center text-ink/65">New to GenBeauty? <a href="{{ route('register') }}" class="link-u-brand link-u font-medium">Create an account</a></p>
     <p class="mt-2 text-center text-sm text-ink/45">Team member? <a href="{{ url('/admin/login') }}" class="link-u">Staff sign-in</a></p>

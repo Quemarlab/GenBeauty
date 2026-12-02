@@ -4,6 +4,8 @@
 @section('noindex', '1')
 @section('content')
 <x-auth-shell title="Create your account" subtitle="Join GenBeauty">
+    @include('auth.google', ['label' => 'Sign up with Google'])
+
     <form action="{{ route('register.store') }}" method="POST" x-data="ajaxForm" @submit.prevent="submit($event)" class="space-y-3" novalidate>
         @csrf
         <input type="text" name="website" class="hidden" tabindex="-1" autocomplete="off" aria-hidden="true">
@@ -28,7 +30,6 @@
         <button class="btn btn-primary w-full !py-4" :disabled="busy"><span x-show="!busy">Create account</span><span x-show="busy" x-cloak>Creating your account…</span></button>
     </form>
 
-    @include('auth.google')
 
     <p class="mt-8 text-center text-ink/65">Already have an account? <a href="{{ route('login') }}" class="link-u-brand link-u font-medium">Sign in</a></p>
 </x-auth-shell>

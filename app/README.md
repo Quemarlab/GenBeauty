@@ -84,7 +84,7 @@ Roles: `admin` (everything) · `manager` · `editor` (website content) · `artis
 **Customer accounts** (`/login`, `/register`, `/account`): email + password, or Google. Staff sign in at `/admin/login`. Forms post via `fetch` (inline errors, no reload) and still work without JavaScript. Customers see their bookings, edit their profile, **download their data** and **delete their account** (bookings stay for accounting, unlinked).
 Security rules worth knowing: earlier guest bookings are attached to an account **only after the email is verified** (otherwise anyone could register with someone else's email); a Google sign-in never takes over an unverified password account (its password is wiped); password-reset replies never reveal whether an email has an account; logins are rate-limited.
 
-**Google sign-in setup** (the button appears automatically once configured):
+**Google sign-in** is always visible on /login and /register (above the email form). Until credentials exist it shows a friendly "coming soon" note. The manager switches it on in **Admin → Site settings → Sign-in** (Client ID + secret; the secret is stored encrypted; `.env` values still work as a fallback). Setup steps:
 1. console.cloud.google.com → create/select a project → *APIs & Services → OAuth consent screen* (External, add app name + support email).
 2. *Credentials → Create credentials → OAuth client ID → Web application*.
 3. *Authorized redirect URIs*: `http://127.0.0.1:8123/auth/google/callback` (local) and `https://YOURDOMAIN/auth/google/callback` (live).

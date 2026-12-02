@@ -4,27 +4,59 @@ namespace App\Http\Controllers;
 
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Crypt;
 use Laravel\Socialite\Facades\Socialite;
 use Throwable;
 
 /** "Continue with Google". Active only when GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET are set in .env. */
 class SocialController extends Controller
 {
+    /** Credentials entered in Admin → Site settings → Sign-in win; .env is the fallback. The secret is stored encrypted. */
+    public static function credentials(): array
+    {
+        $secret = null;
+        if ($enc = setting('auth.google_client_secret')) {
+            try {
+                $secret = Crypt::decryptString($enc);
+            } catch (Throwable $e) { // APP_KEY changed → treat as not set rather than crash the login page
+                $secret = null;
+            }
+        }
+
+        return [
+            'client_id' => setting('auth.google_client_id') ?: config('services.google.client_id'),
+            'client_secret' => $secret ?: config('services.google.client_secret'),
+        ];
+    }
+
     public static function enabled(): bool
     {
-        return filled(config('services.google.client_id')) && filled(config('services.google.client_secret'));
+        $c = self::credentials();
+
+        return filled($c['client_id']) && filled($c['client_secret']);
+    }
+
+    private function configure(): void
+    {
+        config(['services.google' => self::credentials() + ['redirect' => route('auth.google.callback')]]);
     }
 
     public function redirect()
     {
-        abort_unless(self::enabled(), 404);
+        if (! self::enabled()) {
+            return redirect()->route('login')->withErrors(['email' => 'Google sign-in is not available yet. Please continue with your email for now.']);
+        }
+        $this->configure();
 
         return Socialite::driver('google')->redirect();
     }
 
     public function callback()
     {
-        abort_unless(self::enabled(), 404);
+        if (! self::enabled()) {
+            return redirect()->route('login');
+        }
+        $this->configure();
 
         try {
             $g = Socialite::driver('google')->user();

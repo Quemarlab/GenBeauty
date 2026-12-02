@@ -51,6 +51,7 @@ class SiteSettings extends Page implements HasSchemas
         'travel_fee_kigali' => 'travel.fee_kigali', 'travel_fee_outside' => 'travel.fee_outside',
         'usd_rate' => 'currency.usd_rate', 'group_discounts' => 'pricing.group_discounts',
         'maps_tile_url' => 'maps.tile_url', 'maps_attribution' => 'maps.attribution', 'mail_notify_to' => 'mail.notify_to',
+        'google_client_id' => 'auth.google_client_id',
         'analytics_ga' => 'analytics.ga_id', 'analytics_search_console' => 'analytics.search_console',
     ];
 
@@ -134,6 +135,17 @@ class SiteSettings extends Page implements HasSchemas
                         ->helperText('Leave empty to use free OpenStreetMap tiles (no key needed, fine for modest traffic). For heavy traffic paste a provider URL with your key, e.g. MapTiler or Stadia: https://api.maptiler.com/maps/streets-v2/{z}/{x}/{y}.png?key=YOUR_KEY'),
                     TextInput::make('maps_attribution')->label('Map credit text (optional)')->columnSpanFull()->placeholder('© OpenStreetMap contributors'),
                 ]),
+                Tab::make('Sign-in')->icon(Heroicon::OutlinedKey)->schema([
+                    \Filament\Schemas\Components\Text::make(fn () => \App\Http\Controllers\SocialController::enabled()
+                        ? '✅ Google sign-in is ON — customers see a working "Continue with Google" button.'
+                        : '⚠️ Google sign-in is OFF — the button is visible but tells customers it is coming soon. Paste your Google credentials below to switch it on.')->columnSpanFull(),
+                    TextInput::make('google_client_id')->label('Google Client ID')->columnSpanFull()->placeholder('123456789-abc….apps.googleusercontent.com'),
+                    TextInput::make('google_client_secret')->label('Google Client secret')->password()->revealable()->columnSpanFull()
+                        ->placeholder(fn () => filled(\App\Models\Setting::get('auth.google_client_secret')) ? '•••••••• saved — leave blank to keep it' : 'GOCSPX-…')
+                        ->helperText('Stored encrypted. Leave blank to keep the current secret.'),
+                    \Filament\Schemas\Components\Text::make(fn () => 'Authorized redirect URI to add in Google Cloud Console (must match exactly): '.route('auth.google.callback'))->columnSpanFull(),
+                    \Filament\Schemas\Components\Text::make('Steps: console.cloud.google.com → create a project → APIs & Services → OAuth consent screen (External, add app name + email) → Credentials → Create credentials → OAuth client ID → Web application → paste the redirect URI above → copy the Client ID and secret here.')->columnSpanFull(),
+                ]),
                 Tab::make('Analytics')->icon(Heroicon::OutlinedChartBar)->schema([
                     TextInput::make('analytics_ga')->label('Google Analytics ID')->placeholder('G-XXXXXXXXXX'),
                     TextInput::make('analytics_search_console')->label('Search Console verification code')->helperText('The content="…" value of the google-site-verification tag.'),
@@ -158,10 +170,15 @@ class SiteSettings extends Page implements HasSchemas
 
     public function save(): void
     {
-        foreach ($this->form->getState() as $field => $value) {
+        $state = $this->form->getState();
+        foreach ($state as $field => $value) {
             if (isset(self::MAP[$field])) {
-                Setting::put(self::MAP[$field], $value);
+                Setting::put(self::MAP[$field], is_string($value) ? trim($value) : $value);
             }
+        }
+        // The Google secret is encrypted at rest, and only replaced when a new one is typed.
+        if (filled($state['google_client_secret'] ?? null)) {
+            Setting::put('auth.google_client_secret', \Illuminate\Support\Facades\Crypt::encryptString(trim($state['google_client_secret'])));
         }
         Notification::make()->title('Settings saved')->success()->send();
     }

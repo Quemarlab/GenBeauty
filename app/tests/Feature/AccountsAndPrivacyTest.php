@@ -144,14 +144,57 @@ class AccountsAndPrivacyTest extends TestCase
     }
 
     /* ------------------------------------------------ Google */
-    public function test_google_button_is_hidden_until_configured(): void
+    public function test_google_button_is_always_visible_on_login_and_register(): void
     {
         config(['services.google.client_id' => null, 'services.google.client_secret' => null]);
-        $this->get('/login')->assertDontSee('Continue with Google');
-        $this->get('/auth/google')->assertNotFound();
+        foreach (['/login' => 'Continue with Google', '/register' => 'Sign up with Google'] as $url => $label) {
+            $html = $this->get($url)->assertOk()->assertSee($label)->getContent();
+            $this->assertLessThan(strpos($html, 'type="email"'), strpos($html, $label));   // Google comes BEFORE the email form
+        }
+        // not configured → friendly "coming soon" instead of a dead link or an error page
+        $this->get('/login')->assertSee('being set up', false);
+        $this->get('/auth/google')->assertRedirect(route('login'))->assertSessionHasErrors('email');
+        $this->get('/auth/google/callback')->assertRedirect(route('login'));
+    }
 
-        config(['services.google.client_id' => 'id', 'services.google.client_secret' => 'secret']);
-        $this->get('/login')->assertSee('Continue with Google');
+    public function test_configured_google_button_links_to_google(): void
+    {
+        config(['services.google.client_id' => 'id.apps.googleusercontent.com', 'services.google.client_secret' => 'secret']);
+        $this->get('/login')->assertSee(route('auth.google'), false)->assertDontSee('being set up', false);
+        $this->get('/auth/google')->assertRedirectContains('accounts.google.com');
+    }
+
+    public function test_manager_can_switch_google_on_from_admin_and_secret_is_stored_encrypted(): void
+    {
+        config(['services.google.client_id' => null, 'services.google.client_secret' => null]);
+        $this->assertFalse(\App\Http\Controllers\SocialController::enabled());
+
+        $manager = User::factory()->create();
+        $manager->assignRole('manager');
+        $this->actingAs($manager);
+        \Livewire\Livewire::test(\App\Filament\Pages\SiteSettings::class)
+            ->fillForm(['google_client_id' => '123-abc.apps.googleusercontent.com', 'google_client_secret' => 'GOCSPX-supersecret'])
+            ->call('save')->assertHasNoFormErrors();
+
+        $stored = \App\Models\Setting::where('key', 'auth.google_client_secret')->value('value');
+        $this->assertStringNotContainsString('GOCSPX', (string) $stored);                       // not readable in the database
+        $this->assertTrue(\App\Http\Controllers\SocialController::enabled());
+        $this->assertSame('GOCSPX-supersecret', \App\Http\Controllers\SocialController::credentials()['client_secret']);
+
+        auth()->logout();
+        $this->get('/login')->assertDontSee('being set up', false)->assertSee(route('auth.google'), false);
+
+        // saving again with a blank secret keeps the existing one
+        $this->actingAs($manager);
+        \Livewire\Livewire::test(\App\Filament\Pages\SiteSettings::class)->fillForm(['google_client_secret' => ''])->call('save');
+        $this->assertSame('GOCSPX-supersecret', \App\Http\Controllers\SocialController::credentials()['client_secret']);
+    }
+
+    public function test_editors_cannot_open_the_sign_in_settings(): void
+    {
+        $editor = User::factory()->create();
+        $editor->assignRole('editor');
+        $this->actingAs($editor)->get('/admin/site-settings')->assertForbidden();
     }
 
     private function fakeGoogle(array $over = []): void

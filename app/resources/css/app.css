@@ -159,7 +159,7 @@ html.dark {
 .ff input[type=password] { padding-right: 3rem; }
 .auth-zoom { animation: auth-zoom 28s ease-in-out infinite alternate; }
 @keyframes auth-zoom { from { transform: scale(1); } to { transform: scale(1.09); } }
-.btn-google { display: flex; width: 100%; align-items: center; justify-content: center; gap: .75rem; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--color-ink) 20%, transparent); background: var(--surface); padding: .85rem 1.5rem; font-size: .9rem; font-weight: 500; transition: all .3s; }
+.btn-google { display: flex; width: 100%; align-items: center; justify-content: center; gap: .8rem; border-radius: 999px; border: 1.5px solid color-mix(in srgb, var(--color-ink) 22%, transparent); background: var(--surface); padding: 1rem 1.5rem; font-size: 1rem; font-weight: 500; letter-spacing: .01em; box-shadow: 0 6px 20px -12px rgba(0,0,0,.35); transition: all .3s; cursor: pointer; }
 .btn-google:hover { border-color: var(--color-brand); box-shadow: 0 8px 24px -10px rgba(0,0,0,.25); transform: translateY(-1px); }
 .divider-or { display: flex; align-items: center; gap: 1rem; font-size: .72rem; letter-spacing: .25em; text-transform: uppercase; color: color-mix(in srgb, var(--color-ink) 45%, transparent); }
 .divider-or::before, .divider-or::after { content: ''; height: 1px; flex: 1; background: color-mix(in srgb, var(--color-ink) 14%, transparent); }
