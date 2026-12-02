@@ -31,11 +31,14 @@ class AdminPanelProvider extends PanelProvider
             ->login()
             ->brandName('GenBeauty')
             ->favicon(asset('favicon.ico'))
-            ->colors(['primary' => Color::Rose])
+            ->colors(['primary' => Color::Rose, 'gray' => Color::Stone])
+            ->font('Jost')
             ->databaseNotifications()
+            ->databaseNotificationsPolling('10s')
             ->sidebarCollapsibleOnDesktop()
             ->navigationGroups(['Bookings', 'Pricing & places', 'Website', 'Blog', 'Gallery', 'Customers', 'Settings'])
-            ->renderHook(PanelsRenderHook::HEAD_END, fn () => view('filament.map-assets'))
+            ->renderHook(PanelsRenderHook::HEAD_END, fn () => view('filament.map-assets').view('filament.alerts'))
+            ->renderHook(PanelsRenderHook::USER_MENU_BEFORE, fn () => view('filament.theme-switch'))
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
             ->pages([
@@ -44,6 +47,7 @@ class AdminPanelProvider extends PanelProvider
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')
             ->widgets([
                 \App\Filament\Widgets\StatsOverview::class,
+                \App\Filament\Widgets\PendingBookings::class,
                 AccountWidget::class,
             ])
             ->middleware([

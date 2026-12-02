@@ -43,6 +43,18 @@ class EnquiryResource extends Resource
         return EnquiriesTable::configure($table);
     }
 
+    public static function getNavigationBadge(): ?string
+    {
+        $n = \App\Models\Enquiry::where('status', 'new')->count();
+
+        return $n ? (string) $n : null;
+    }
+
+    public static function getNavigationBadgeColor(): ?string
+    {
+        return 'danger';
+    }
+
     public static function getRelations(): array
     {
         return [

@@ -17,6 +17,15 @@ Alpine.data('lightbox', () => ({
     prev() { this.index = (this.index - 1 + this.items.length) % this.items.length; },
 }));
 
+Alpine.data('themeToggle', () => ({
+    dark: document.documentElement.classList.contains('dark'),
+    toggle() {
+        this.dark = !this.dark;
+        document.documentElement.classList.toggle('dark', this.dark);
+        try { localStorage.setItem('gb-theme', this.dark ? 'dark' : 'light'); } catch (e) { /* private mode */ }
+    },
+}));
+
 Alpine.data('compare', () => ({
     pos: 50,
     move(e) {
@@ -74,7 +83,12 @@ document.addEventListener('DOMContentLoaded', () => {
     gsap.utils.toArray('[data-count]').forEach((el) => {
         const end = parseFloat(el.dataset.count);
         const obj = { v: 0 };
-        gsap.to(obj, { v: end, duration: 2, ease: 'power2.out', scrollTrigger: { trigger: el, start: 'top 90%', once: true }, onUpdate: () => (el.textContent = Math.round(obj.v).toLocaleString() + (el.dataset.suffix || '')) });
+        gsap.to(obj, { v: end, duration: 2, ease: 'power2.out', scrollTrigger: { trigger: el, start: 'top 90%', once: true }, onUpdate: () => (el.textContent = (el.dataset.decimal ? (obj.v / 10).toFixed(1) : Math.round(obj.v).toLocaleString()) + (el.dataset.suffix || '')) });
+    });
+
+    // Timeline line that draws itself
+    gsap.utils.toArray('[data-line]').forEach((el) => {
+        gsap.to(el, { scaleX: 1, ease: 'none', scrollTrigger: { trigger: el.parentElement, start: 'top 80%', end: 'bottom 55%', scrub: true } });
     });
 
     // Magnetic buttons

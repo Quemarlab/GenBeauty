@@ -184,7 +184,7 @@
                     <div x-show="quote" x-cloak>
                         <ul class="mt-4 space-y-2 text-sm">
                             <template x-for="(l, i) in quote?.lines || []" :key="i"><li class="flex justify-between gap-3"><span><span x-text="l.label"></span> <span class="text-white/50" x-text="l.detail"></span></span><span x-text="fmt(l.amount)"></span></li></template>
-                            <li x-show="quote?.discount > 0" class="flex justify-between text-accent"><span x-text="'Group discount (' + quote.discount_percent + '%)'"></span><span x-text="'− ' + fmt(quote.discount)"></span></li>
+                            <li x-show="quote?.discount > 0" class="flex justify-between text-accent"><span x-text="'Group discount (' + quote?.discount_percent + '%)'"></span><span x-text="'− ' + fmt(quote?.discount || 0)"></span></li>
                             <li x-show="mode === 'home'" class="flex justify-between"><span x-text="quote?.in_kigali ? 'Travel (Kigali)' : 'Travel (outside Kigali)'"></span><span x-text="fmt(quote?.travel_fee || 0)"></span></li>
                         </ul>
                         <div class="mt-5 border-t border-white/15 pt-4">
@@ -225,7 +225,7 @@
                 <div><dt class="text-ink/50">People</dt><dd class="font-semibold" x-text="quote?.people"></dd></div>
             </dl>
             <ul class="divide-y divide-ink/10 text-sm"><template x-for="(l, i) in quote?.lines || []" :key="i"><li class="flex justify-between py-2"><span><span x-text="l.label"></span> <span class="text-ink/50" x-text="l.detail"></span></span><span x-text="fmt(l.amount)"></span></li></template>
-                <li x-show="quote?.discount > 0" class="flex justify-between py-2 text-green-700"><span>Group discount</span><span x-text="'− ' + fmt(quote.discount)"></span></li>
+                <li x-show="quote?.discount > 0" class="flex justify-between py-2 text-green-700"><span>Group discount</span><span x-text="'− ' + fmt(quote?.discount || 0)"></span></li>
                 <li x-show="mode === 'home'" class="flex justify-between py-2"><span>Travel</span><span x-text="fmt(quote?.travel_fee || 0)"></span></li></ul>
             <div class="flex items-end justify-between border-t border-ink/10 pt-4"><span class="text-ink/60">Total</span><span class="text-right"><span class="block font-display text-5xl text-brand" x-text="'RWF ' + fmt(quote?.total || 0)"></span><span class="text-sm text-ink/50" x-text="'≈ $' + usd(quote?.total || 0) + ' (reference)'"></span></span></div>
         </div>

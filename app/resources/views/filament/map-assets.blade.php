@@ -16,9 +16,10 @@ window.gbLocationPicker = function (lat, lng) {
         },
         async init() {
             await this.loadLeaflet();
+            if (!document.getElementById('gb-dark-tiles')) { const s = document.createElement('style'); s.id = 'gb-dark-tiles'; s.textContent = '.dark .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.92) contrast(.88) saturate(.7)}'; document.head.appendChild(s); }
             const start = [parseFloat(this.lat) || -1.9441, parseFloat(this.lng) || 30.0619];
             this.map = L.map(this.$refs.map).setView(start, parseFloat(this.lat) ? 16 : 12);
-            L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', { attribution: '&copy; OpenStreetMap &copy; CARTO', maxZoom: 19 }).addTo(this.map);
+            L.tileLayer(@json(setting('maps.tile_url') ?: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'), { attribution: @json(setting('maps.attribution') ?: '&copy; OpenStreetMap contributors'), maxZoom: 19 }).addTo(this.map);
             this.marker = L.marker(start, { draggable: true }).addTo(this.map);
             this.map.on('click', (e) => this.place(e.latlng));
             this.marker.on('dragend', () => this.place(this.marker.getLatLng()));

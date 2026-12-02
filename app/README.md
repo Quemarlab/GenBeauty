@@ -68,3 +68,13 @@ Money = whole RWF integers. USD (`usd_rate` in Site settings) is a display-only 
 Roles: `admin` (everything) · `manager` · `editor` (website content) · `artist` (only bookings assigned to them) · `accountant` (bookings + payments).
 
 **Maps providers (free, no API key):** tiles = OpenStreetMap via CARTO, routing = OSRM public demo server, search = Nominatim. These are fair-use services for low traffic. Before heavy traffic, switch to a paid/self-hosted provider (MapTiler/Stadia tiles, OpenRouteService or Mapbox routing) — all calls are isolated at the top of `resources/js/maps.js`.
+
+## Email, alerts, themes, artwork
+
+- **Email** (`app/Services/Notices.php`, template `resources/views/emails/branded.blade.php`): booking received (customer + staff), confirmed/completed/cancelled, payment receipt, enquiry auto-reply + alert, artist assignment. Sent after the HTTP response so clients never wait; a mail failure is logged and never breaks the booking. SMTP settings live in `.env` (`MAIL_*`). Dev uses the QHuB Gmail SMTP — **use a dedicated mailbox / your host's SMTP for production**. Admin → Site settings → "Send test email" verifies delivery; "Email → Alerts go to" chooses who receives staff alerts.
+- **Queue is `sync`** (`QUEUE_CONNECTION=sync`) because cPanel has no background worker. Do not switch to `database` unless you add a cron worker — admin bell notifications would silently stop.
+- **Admin alerts:** bell notifications (polls every 10 s) + chime + `(n)` in the tab title + optional desktop pop-ups; sidebar badges for pending bookings and new enquiries; "Needs your attention" dashboard table.
+- **Themes:** public site and admin both have light/dark. Public toggle is in the header (remembers choice, follows OS by default); admin switcher is in the top bar. Map tiles darken automatically.
+- **Maps:** key-free OpenStreetMap tiles by default; paste a provider URL in Site settings → Maps to switch.
+- **Sample artwork:** `database/sample-art/generate_art.py` → `svg/` → `render_png.ps1` → `png/` (seeded into the media library). Replace everything from the admin portal; re-seed with `php artisan migrate:fresh --seed` (dev only — wipes data).
+- **Local dev server:** `PHP_CLI_SERVER_WORKERS=4 php artisan serve --port=8123` (PowerShell: `$env:PHP_CLI_SERVER_WORKERS='4'`) so one slow request can't block the rest.

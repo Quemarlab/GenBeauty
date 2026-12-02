@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\{Album, Artist, GalleryItem, Page, Post, PostCategory, Service, Testimonial};
+use App\Models\{Album, Artist, GalleryItem, Location, Package, Page, Post, PostCategory, Service, Testimonial};
 
 class SiteController extends Controller
 {
@@ -13,7 +13,10 @@ class SiteController extends Controller
             'featured' => GalleryItem::active()->where('is_featured', true)->with('media')->take(8)->get(),
             'testimonials' => Testimonial::published()->get(),
             'posts' => Post::published()->with(['media', 'category'])->take(3)->get(),
-            'artists' => Artist::active()->with('media')->take(4)->get(),
+            'artists' => Artist::active()->with('media')->take(6)->get(),
+            'packages' => Package::active()->take(3)->get(),
+            'locations' => Location::active()->get(),
+            'beforeAfter' => GalleryItem::active()->whereHas('media', fn ($q) => $q->where('collection_name', 'before'))->with('media')->first(),
         ]);
     }
 

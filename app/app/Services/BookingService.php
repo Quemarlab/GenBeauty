@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use App\Models\{Booking, Location, User};
-use Filament\Notifications\Notification;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -46,15 +45,7 @@ class BookingService
             'ip' => $ip,
         ]));
 
-        // Ping the team inside the admin portal (bell icon). Email/SMS can be added here later.
-        $recipients = User::role(['admin', 'manager', 'accountant'])->get();
-        if ($recipients->isNotEmpty()) {
-            Notification::make()
-                ->title(($booking->kind === 'request' ? 'New quote request ' : 'New booking ').$booking->reference)
-                ->body($booking->customer_name.' · '.$booking->event_date->format('M j').' · RWF '.number_format($booking->total))
-                ->icon('heroicon-o-calendar-days')
-                ->sendToDatabase($recipients);
-        }
+        Notices::bookingCreated($booking);
 
         return $booking;
     }

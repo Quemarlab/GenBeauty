@@ -26,6 +26,13 @@ class Booking extends Model
         static::creating(function (Booking $b) {
             $b->reference ??= static::newReference();
         });
+
+        // Customer is emailed whenever a booking is confirmed / completed / cancelled - from admin, API or anywhere else.
+        static::updated(function (Booking $b) {
+            if ($b->wasChanged('status')) {
+                \App\Services\Notices::bookingStatus($b);
+            }
+        });
     }
 
     /** GB-XXXXXX — unambiguous alphabet (no 0/O/1/I) so it can be read over the phone. */

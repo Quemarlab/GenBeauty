@@ -8,7 +8,10 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const TILES = 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png';
+// Key-free OpenStreetMap tiles by default. A paid provider (MapTiler, Stadia, Mapbox…) can be set in Admin → Site settings → Maps.
+const GB = window.GB || {};
+const TILES = GB.tiles || 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+const ATTRIBUTION = GB.attribution || '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
 const csrf = () => document.querySelector('meta[name="csrf-token"]')?.content;
 const brand = () => getComputedStyle(document.documentElement).getPropertyValue('--brand').trim() || '#b4577a';
 export const fmt = (n) => Math.round(n).toLocaleString('en-US');
@@ -17,7 +20,7 @@ export const fmt = (n) => Math.round(n).toLocaleString('en-US');
 function makeMap(el, center = [-1.9441, 30.0619], zoom = 12) {
     const map = L.map(el, { zoomControl: false, scrollWheelZoom: false }).setView(center, zoom);
     L.control.zoom({ position: 'bottomright' }).addTo(map);
-    L.tileLayer(TILES, { maxZoom: 19, attribution: '&copy; OpenStreetMap &copy; CARTO' }).addTo(map);
+    L.tileLayer(TILES, { maxZoom: 19, attribution: ATTRIBUTION }).addTo(map);
     // Wheel zoom only after the user clicks the map, so the page can still scroll normally.
     map.on('click', () => map.scrollWheelZoom.enable());
     map.on('mouseout', () => map.scrollWheelZoom.disable());

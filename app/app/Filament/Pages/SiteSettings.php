@@ -43,13 +43,14 @@ class SiteSettings extends Page implements HasSchemas
     private const MAP = [
         'site_name' => 'site.name', 'site_tagline' => 'site.tagline', 'site_description' => 'site.description',
         'site_logo' => 'site.logo', 'site_favicon' => 'site.favicon', 'site_og_image' => 'site.og_image',
-        'hero_title' => 'home.hero_title', 'hero_subtitle' => 'home.hero_subtitle', 'hero_cta_label' => 'home.hero_cta_label', 'hero_image' => 'home.hero_image',
+        'hero_title' => 'home.hero_title', 'hero_subtitle' => 'home.hero_subtitle', 'hero_cta_label' => 'home.hero_cta_label', 'hero_image' => 'home.hero_image', 'home_stats' => 'home.stats', 'home_faq' => 'home.faq',
         'contact_email' => 'contact.email', 'contact_phone' => 'contact.phone', 'contact_whatsapp' => 'contact.whatsapp',
         'contact_address' => 'contact.address', 'contact_hours' => 'contact.hours', 'contact_map' => 'contact.map_embed',
         'social_instagram' => 'social.instagram', 'social_facebook' => 'social.facebook', 'social_tiktok' => 'social.tiktok', 'social_youtube' => 'social.youtube',
         'theme_primary' => 'theme.primary', 'theme_accent' => 'theme.accent',
         'travel_fee_kigali' => 'travel.fee_kigali', 'travel_fee_outside' => 'travel.fee_outside',
         'usd_rate' => 'currency.usd_rate', 'group_discounts' => 'pricing.group_discounts',
+        'maps_tile_url' => 'maps.tile_url', 'maps_attribution' => 'maps.attribution', 'mail_notify_to' => 'mail.notify_to',
         'analytics_ga' => 'analytics.ga_id', 'analytics_search_console' => 'analytics.search_console',
     ];
 
@@ -86,6 +87,16 @@ class SiteSettings extends Page implements HasSchemas
                     Textarea::make('hero_subtitle')->rows(2)->columnSpanFull(),
                     TextInput::make('hero_cta_label'),
                     FileUpload::make('hero_image')->image()->disk('public')->directory('brand')->imageEditor(),
+                    Repeater::make('home_stats')->label('Numbers strip')->columnSpanFull()->addActionLabel('Add number')->default([])->schema([
+                        TextInput::make('value')->numeric()->required()->helperText('For ratings use tenths: 49 shows 4.9'),
+                        TextInput::make('suffix')->placeholder('+'),
+                        TextInput::make('label')->required()->placeholder('Happy clients'),
+                        \Filament\Forms\Components\Toggle::make('decimal')->label('Show as 1 decimal (49 → 4.9)'),
+                    ])->columns(4)->collapsible(),
+                    Repeater::make('home_faq')->label('Home page FAQ')->columnSpanFull()->addActionLabel('Add question')->default([])->schema([
+                        TextInput::make('question')->required(),
+                        Textarea::make('answer')->rows(2)->required(),
+                    ])->collapsible()->helperText('Leave empty to use the built-in questions.'),
                 ])->columns(2),
                 Tab::make('Contact')->icon(Heroicon::OutlinedPhone)->schema([
                     TextInput::make('contact_email')->email(),
@@ -113,12 +124,36 @@ class SiteSettings extends Page implements HasSchemas
                             TextInput::make('percent')->label('Discount %')->numeric()->minValue(1)->maxValue(90)->suffix('%')->required(),
                         ])->columns(2)->default([]),
                 ])->columns(2),
+                Tab::make('Email')->icon(Heroicon::OutlinedEnvelope)->schema([
+                    TextInput::make('mail_notify_to')->label('Alerts go to')->columnSpanFull()
+                        ->helperText('Email addresses (comma separated) that receive new-booking and enquiry alerts. Leave empty to alert every admin and manager.'),
+                    \Filament\Schemas\Components\Text::make('Emails are sent from the address configured on the server (.env). Use the "Send test email" button above to check delivery.')->columnSpanFull(),
+                ]),
+                Tab::make('Maps')->icon(Heroicon::OutlinedMap)->schema([
+                    TextInput::make('maps_tile_url')->label('Map tile URL (optional)')->columnSpanFull()->placeholder('https://tile.openstreetmap.org/{z}/{x}/{y}.png')
+                        ->helperText('Leave empty to use free OpenStreetMap tiles (no key needed, fine for modest traffic). For heavy traffic paste a provider URL with your key, e.g. MapTiler or Stadia: https://api.maptiler.com/maps/streets-v2/{z}/{x}/{y}.png?key=YOUR_KEY'),
+                    TextInput::make('maps_attribution')->label('Map credit text (optional)')->columnSpanFull()->placeholder('© OpenStreetMap contributors'),
+                ]),
                 Tab::make('Analytics')->icon(Heroicon::OutlinedChartBar)->schema([
                     TextInput::make('analytics_ga')->label('Google Analytics ID')->placeholder('G-XXXXXXXXXX'),
                     TextInput::make('analytics_search_console')->label('Search Console verification code')->helperText('The content="…" value of the google-site-verification tag.'),
                 ])->columns(2),
             ]),
         ]);
+    }
+
+    protected function getHeaderActions(): array
+    {
+        return [
+            \Filament\Actions\Action::make('testEmail')->label('Send test email')->icon('heroicon-o-paper-airplane')->color('gray')
+                ->requiresConfirmation()->modalDescription(fn () => 'A test message will be sent to '.auth()->user()->email.'.')
+                ->action(function () {
+                    $error = \App\Services\Notices::test(auth()->user()->email);
+                    $error
+                        ? Notification::make()->title('Email failed')->body(mb_strimwidth($error, 0, 220, '…'))->danger()->persistent()->send()
+                        : Notification::make()->title('Test email sent')->body('Check '.auth()->user()->email)->success()->send();
+                }),
+        ];
     }
 
     public function save(): void

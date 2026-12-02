@@ -12,6 +12,6 @@ class LocationPicker extends Field
     protected function setUp(): void
     {
         parent::setUp();
-        $this->dehydrated(false)->columnSpanFull();
+        $this->dehydrated(false)->columnSpanFull()->hiddenLabel();
     }
 }

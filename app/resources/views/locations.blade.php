@@ -6,7 +6,7 @@
 
 <section class="wrap pt-14" data-maps x-data="locationsPage({{ Js::from($locations->map->toMap()->values()) }})">
     <div class="grid gap-6 lg:grid-cols-5">
-        <div class="space-y-3 lg:col-span-2" data-stagger>
+        <div class="space-y-3 lg:col-span-2">
             <template x-for="l in locations" :key="l.id">
                 <button type="button" @click="select(l.id)" class="w-full overflow-hidden rounded-3xl border-2 bg-white text-left transition duration-300 hover:-translate-y-1 hover:shadow-xl" :class="selectedId === l.id ? 'border-brand shadow-xl shadow-brand/15' : 'border-transparent shadow-sm'">
                     <img x-show="l.image" :src="l.image" :alt="l.name" class="h-40 w-full object-cover" loading="lazy">

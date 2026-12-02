@@ -38,5 +38,5 @@
             </div>
         </div>
     </div>
-    <div class="border-t border-white/10 py-6 text-center text-sm text-white/40">© {{ date('Y') }} {{ setting('site.name', 'GenBeauty') }}. All rights reserved.</div>
+    <div class="border-t border-white/10 py-6 pb-24 text-center lg:pb-6 text-sm text-white/40">© {{ date('Y') }} {{ setting('site.name', 'GenBeauty') }}. All rights reserved.</div>
 </footer>

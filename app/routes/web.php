@@ -1,6 +1,6 @@
 <?php
 
-use App\Http\Controllers\{BookingController, FormController, SeoController, SiteController};
+use App\Http\Controllers\{AdminAlertController, BookingController, FormController, SeoController, SiteController};
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [SiteController::class, 'home'])->name('home');
@@ -23,6 +23,8 @@ Route::get('/book/thanks/{reference}', [BookingController::class, 'thanks'])->mi
 Route::get('/contact', [FormController::class, 'contact'])->name('contact');
 Route::post('/contact', [FormController::class, 'sendEnquiry'])->middleware('throttle:5,1')->name('contact.send');
 Route::post('/subscribe', [FormController::class, 'subscribe'])->middleware('throttle:5,1')->name('subscribe');
+
+Route::get('/admin/alerts/count', [AdminAlertController::class, 'count'])->middleware('auth')->name('admin.alerts');
 
 Route::get('/sitemap.xml', [SeoController::class, 'sitemap']);
 Route::get('/robots.txt', [SeoController::class, 'robots']);
